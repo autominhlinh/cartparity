@@ -9,3 +9,6 @@ export const fromPage=compareLocators;
 decimal('1','JPY');
 // @ts-expect-error Unsupported code must be rejected at compile time.
 decimal('1','XYZ');
+import {compareCart,projectCart} from 'cartparity/checkout';
+export const reader=compareCart;
+export const projection=projectCart;

@@ -23,3 +23,19 @@ jobs:
       - run: node build.mjs
       - run: git diff --exit-code -- docs
       - run: node test.mjs
+      - run: node verify.mjs
+      - name: Compare equal fixtures
+        uses: ./
+        with:
+          store: docs/store.json
+          agent: docs/store.json
+      - name: Detect offsetting differences
+        id: mismatch
+        continue-on-error: true
+        uses: ./
+        with:
+          store: docs/store.json
+          agent: docs/agent.json
+      - name: Check the expected rejection
+        if: steps.mismatch.outcome != 'failure' || steps.mismatch.outputs.verdict != 'DIFF'
+        run: exit 1

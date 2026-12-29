@@ -1,6 +1,6 @@
 {
   "name": "cartparity",
-  "version": "0.1.0-beta.1",
+  "version": "0.2.0",
   "type": "module",
   "private": true,
   "license": "MIT",
@@ -9,7 +9,8 @@
     "node": ">=22"
   },
   "bin": {
-    "cartparity": "./cli.mjs"
+    "cartparity": "./cli.mjs",
+    "cartparity-mcp": "./mcp.mjs"
   },
   "exports": {
     ".": {
@@ -19,10 +20,15 @@
     "./playwright": {
       "types": "./playwright.d.mts",
       "default": "./playwright.mjs"
-    }
+    },
+    "./checkout": {
+      "types": "./checkout.d.mts",
+      "default": "./checkout.mjs"
+    },
+    "./international": "./international.mjs"
   },
   "scripts": {
-    "test": "node test.mjs",
+    "test": "node test.mjs && node verify.mjs",
     "build": "node build.mjs"
   },
   "files": [
@@ -36,6 +42,9 @@
     "app.js",
     "page.html",
     "browser.py",
-    "check.ts"
+    "check.ts",
+    "INTEGRATIONS.md",
+    "CHANGELOG.md",
+    "action.yml"
   ]
 }

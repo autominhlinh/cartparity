@@ -20,7 +20,7 @@ function token(x,key) {
 }
 // Reject duplicate keys and non-integer numeric literals before JSON.parse can round them.
 export function parseQuote(text) {
-  if(typeof text!=='string'||text.length>65536) fail('file','input');
+  if(typeof text!=='string'||new TextEncoder().encode(text).length>65536) fail('file','input');
   const stack=[];
   for(const [word] of text.matchAll(/"(?:[^"\\]|\\.)*"\s*:?|[{}[\]]|-?\d+(?:\.\d+)?(?:[Ee][+-]?\d+)?/g)){
     if(word==='{'||word==='['){

@@ -87,6 +87,7 @@ $('#guide').onclick=()=>{
     'For your own comparison, use Enter amounts. Make sure both quotes have the same products, quantities, delivery, tax region, offers and time window.',
     'For JSON, use the stripped examples below. Complete shop exports contain private data and are rejected. Files must be UTF-8 and at most 64 KiB each.',
     'A difference calls for a pricing check. A review means evidence is missing or the conditions differ. A match only covers the supplied lines. No result approves payment.'])content.append(node('p',text));
+  content.append(node('p','Testing a WooCommerce store? The integration guide below the comparison shows how to read a classic cart and its Store API snapshot locally.'));
   samples();
 };
 function close(){panel.close();content.replaceChildren()}

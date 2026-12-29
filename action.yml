@@ -1,0 +1,17 @@
+name: CartParity quote check
+description: Compare two stripped checkout fixtures without logging amounts
+inputs:
+  store:
+    required: true
+    description: Relative path to the store fixture
+  agent:
+    required: true
+    description: Relative path to the agent fixture
+outputs:
+  verdict:
+    description: MATCH, DIFF or REVIEW
+  fields:
+    description: Comma-separated field names only
+runs:
+  using: node24
+  main: action.mjs

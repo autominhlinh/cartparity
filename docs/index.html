@@ -87,7 +87,7 @@ td{overflow-wrap:anywhere}table{table-layout:fixed}td:first-child,th:first-child
 <div class="tools"><button id="report" class="link">Download result</button><button id="reset" class="link">Reset example</button></div>
 </section>
 </div>
-<footer>CartParity beta &nbsp; / &nbsp; Quotes only. No orders or payments.</footer>
+<footer>CartParity 0.2.0 &nbsp; / &nbsp; Quotes only. No orders or payments. &nbsp; <a href="https://github.com/autominhlinh/cartparity/blob/main/INTEGRATIONS.md" target="_blank" rel="noopener noreferrer">WooCommerce, MCP &amp; CI guide</a></footer>
 </main>
 <dialog id="panel" aria-labelledby="heading"><div class="bar"><h2 id="heading"></h2><button id="close" aria-label="Close">×</button></div><div id="content"></div><p id="error" role="alert"></p></dialog>
 <script type="module">// Integer minor units only. Nothing from a quote is executed or sent anywhere.
@@ -112,7 +112,7 @@ function token(x,key) {
 }
 // Reject duplicate keys and non-integer numeric literals before JSON.parse can round them.
 function parseQuote(text) {
-  if(typeof text!=='string'||text.length>65536) fail('file','input');
+  if(typeof text!=='string'||new TextEncoder().encode(text).length>65536) fail('file','input');
   const stack=[];
   for(const [word] of text.matchAll(/"(?:[^"\\]|\\.)*"\s*:?|[{}[\]]|-?\d+(?:\.\d+)?(?:[Ee][+-]?\d+)?/g)){
     if(word==='{'||word==='['){
@@ -345,6 +345,7 @@ $('#guide').onclick=()=>{
     'For your own comparison, use Enter amounts. Make sure both quotes have the same products, quantities, delivery, tax region, offers and time window.',
     'For JSON, use the stripped examples below. Complete shop exports contain private data and are rejected. Files must be UTF-8 and at most 64 KiB each.',
     'A difference calls for a pricing check. A review means evidence is missing or the conditions differ. A match only covers the supplied lines. No result approves payment.'])content.append(node('p',text));
+  content.append(node('p','Testing a WooCommerce store? The integration guide below the comparison shows how to read a classic cart and its Store API snapshot locally.'));
   samples();
 };
 function close(){panel.close();content.replaceChildren()}

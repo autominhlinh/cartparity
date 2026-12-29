@@ -54,3 +54,5 @@ Provide one subtotal, fulfillment, fee, tax and total. A discount must be strict
 ## Output
 
 Use compare for a minimized result. REVIEW reports a fixed reason and field when available. MATCH and DIFF include the currency, scale, signed payableDelta and changed amounts. Keep outputs private unless sanitized. The lower-level inspect helper exposes normalized context and basket for local use and must stay out of public logs.
+
+For the supported classic cart subset use [the Playwright adapter](INTEGRATIONS.md). A complete API response must stay inside the test process. Only the stripped projection is suitable as an input for the CLI or the MCP tool.

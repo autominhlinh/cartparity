@@ -1,0 +1,52 @@
+#!/usr/bin/env node
+import {compare,parseQuote} from './core.mjs';
+const version='2025-11-25';
+const name='compare_checkout_quotes';
+const tool={
+  name,title:'Compare checkout quotes',
+  description:'Compare two stripped CartParity quotes in integer minor units. Never pass raw carts, payment data, personal information or file paths. A match does not approve payment.',
+  inputSchema:{type:'object',properties:{store:{type:'object'},agent:{type:'object'}},required:['store','agent'],additionalProperties:false},
+  annotations:{readOnlyHint:true,destructiveHint:false,idempotentHint:true,openWorldHint:false}
+};
+let state='new';
+function reply(id,result){process.stdout.write(JSON.stringify({jsonrpc:'2.0',id,result})+'\n')}
+function error(id,code,message){process.stdout.write(JSON.stringify({jsonrpc:'2.0',id,error:{code,message}})+'\n')}
+function handle(line){
+  let msg;
+  try{msg=parseQuote(line)}catch{return error(null,-32700,'Invalid JSON or unsupported numbers')}
+  if(!msg||msg.jsonrpc!=='2.0'||typeof msg.method!=='string')return error(null,-32600,'Invalid request');
+  const {id,method,params}=msg;
+  if(id===undefined){
+    if(method==='notifications/initialized'&&state==='starting')state='ready';
+    return;
+  }
+  if(!(Number.isSafeInteger(id)||typeof id==='string'&&id.length<=256))return error(null,-32600,'Invalid id');
+  if(method==='ping')return reply(id,{});
+  if(method==='initialize'&&state==='new'){
+    if(typeof params?.protocolVersion!=='string')return error(id,-32602,'Protocol version required');
+    state='starting';
+    return reply(id,{protocolVersion:version,capabilities:{tools:{listChanged:false}},serverInfo:{name:'cartparity',version:'0.2.0'}});
+  }
+  if(state!=='ready')return error(id,-32002,'Initialize first');
+  if(method==='tools/list')return reply(id,{tools:[tool]});
+  if(method!=='tools/call')return error(id,-32601,'Unknown method');
+  const args=params?.arguments;
+  if(params?.name!==name||!args||Object.keys(args).length!==2||
+    !['store','agent'].every(k=>args[k]&&typeof args[k]==='object'&&!Array.isArray(args[k])&&Buffer.byteLength(JSON.stringify(args[k]))<=65536))
+    return error(id,-32602,'Provide store and agent projections only');
+  const r=compare(args.store,args.agent);
+  reply(id,{structuredContent:r,content:[{type:'text',text:JSON.stringify(r)}],isError:false});
+}
+let buffer='',skip=false;
+process.stdin.setEncoding('utf8');
+for await(const chunk of process.stdin){
+ const parts=chunk.split('\n');
+ for(let i=0;i<parts.length;i++){
+   if(!skip)buffer+=parts[i];
+   if(Buffer.byteLength(buffer)>65536){buffer='';skip=true}
+   if(i===parts.length-1)break;
+   if(skip)error(null,-32600,'Request too large');
+   else if(buffer.trim())handle(buffer);
+   skip=false;buffer='';
+ }
+}
