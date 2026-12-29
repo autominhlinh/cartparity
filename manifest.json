@@ -2,7 +2,7 @@
   "manifest_version": "0.3",
   "name": "cartparity",
   "display_name": "CartParity",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Compare stripped checkout quotes and flag hidden fees, discounts and incomplete evidence.",
   "author": {
     "name": "CartParity contributors",
@@ -13,7 +13,7 @@
     "url": "https://github.com/autominhlinh/cartparity.git"
   },
   "homepage": "https://autominhlinh.github.io/cartparity/",
-  "documentation": "https://github.com/autominhlinh/cartparity/blob/v0.3.0/INTEGRATIONS.md",
+  "documentation": "https://github.com/autominhlinh/cartparity/blob/v0.4.0/INTEGRATIONS.md",
   "support": "https://github.com/autominhlinh/cartparity/issues",
   "license": "MIT",
   "server": {
@@ -30,6 +30,10 @@
     {
       "name": "compare_checkout_quotes",
       "description": "Compare two anonymized quote objects without placing an order."
+    },
+    {
+      "name": "check_checkout_changes",
+      "description": "Check changes and incomplete evidence before a buyer confirms."
     }
   ],
   "compatibility": {

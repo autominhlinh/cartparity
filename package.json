@@ -1,6 +1,6 @@
 {
   "name": "cartparity",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "type": "module",
   "license": "MIT",
   "description": "Compare anonymized checkout quotes offline",
@@ -28,10 +28,14 @@
     "./blocks": {
       "types": "./blocks.d.mts",
       "default": "./blocks.mjs"
+    },
+    "./safety": {
+      "types": "./safety.d.mts",
+      "default": "./safety.mjs"
     }
   },
   "scripts": {
-    "test": "node test.mjs && node verify.mjs && node blocks-test.mjs",
+    "test": "node test.mjs && node verify.mjs && node blocks-test.mjs && node safety-test.mjs",
     "build": "node build.mjs"
   },
   "files": [
@@ -50,7 +54,10 @@
     "CHANGELOG.md",
     "action.yml",
     "skills",
-    "manifest.json"
+    "manifest.json",
+    "SAFETY.md",
+    "lab.html",
+    "lab.js"
   ],
   "repository": {
     "type": "git",

@@ -14,3 +14,6 @@ export const reader=compareCart;
 export const projection=projectCart;
 import {compareBlocks} from 'cartparity/blocks';
 export const compareRendered=compareBlocks;
+
+import {preflight} from 'cartparity/safety';
+export const denied:false=preflight({},{}).paymentAuthorized;

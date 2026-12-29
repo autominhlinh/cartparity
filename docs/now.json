@@ -1,0 +1,70 @@
+{
+  "capturedAt": 1799999995,
+  "expiresAt": 1800000600,
+  "terms": "return-30",
+  "context": {
+    "market": "US-OR",
+    "buyer": "guest",
+    "delivery": "ground",
+    "promotion": "standard",
+    "window": "basket-a",
+    "policy": "shared",
+    "taxMode": "exclusive",
+    "expectedCurrency": "USD"
+  },
+  "format": "acp-2026-04-17",
+  "status": "ready_for_payment",
+  "currency": "usd",
+  "line_items": [
+    {
+      "id": "line-a",
+      "item": {
+        "id": "blue"
+      },
+      "quantity": 2,
+      "unit_amount": 1200
+    }
+  ],
+  "selected_fulfillment_options": [
+    {
+      "type": "shipping",
+      "option_id": "ground",
+      "item_ids": [
+        "line-a"
+      ]
+    }
+  ],
+  "inventory": [
+    {
+      "sku": "cup",
+      "variant": "blue",
+      "stock": 5
+    }
+  ],
+  "totals": [
+    {
+      "type": "subtotal",
+      "amount": 2400
+    },
+    {
+      "type": "fulfillment",
+      "amount": 300
+    },
+    {
+      "type": "fee",
+      "amount": 500
+    },
+    {
+      "type": "discount",
+      "amount": -500
+    },
+    {
+      "type": "tax",
+      "amount": 0
+    },
+    {
+      "type": "total",
+      "amount": 2700
+    }
+  ]
+}

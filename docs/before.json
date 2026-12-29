@@ -1,0 +1,82 @@
+{
+  "capturedAt": 1799999940,
+  "expiresAt": 1800000600,
+  "terms": "return-30",
+  "context": {
+    "market": "US-OR",
+    "buyer": "guest",
+    "delivery": "ground",
+    "promotion": "standard",
+    "window": "basket-a",
+    "policy": "shared",
+    "taxMode": "exclusive",
+    "expectedCurrency": "USD"
+  },
+  "format": "shopify-2026-04",
+  "lines": {
+    "nodes": [
+      {
+        "quantity": 2,
+        "merchandise": {
+          "id": "blue",
+          "sku": "cup",
+          "availableForSale": true,
+          "quantityAvailable": 5
+        },
+        "cost": {
+          "amountPerQuantity": {
+            "amount": "12.00",
+            "currencyCode": "USD"
+          }
+        }
+      }
+    ],
+    "pageInfo": {
+      "hasNextPage": false,
+      "hasPreviousPage": false
+    }
+  },
+  "deliveryGroups": {
+    "nodes": [
+      {
+        "selectedDeliveryOption": {
+          "handle": "ground",
+          "estimatedCost": {
+            "amount": "3.00",
+            "currencyCode": "USD"
+          }
+        }
+      }
+    ],
+    "pageInfo": {
+      "hasNextPage": false,
+      "hasPreviousPage": false
+    }
+  },
+  "cost": {
+    "subtotalAmount": {
+      "amount": "24.00",
+      "currencyCode": "USD"
+    },
+    "totalAmount": {
+      "amount": "27.00",
+      "currencyCode": "USD"
+    },
+    "subtotalAmountEstimated": false,
+    "totalAmountEstimated": false
+  },
+  "adjustments": {
+    "fee": {
+      "amount": "0.00",
+      "currencyCode": "USD"
+    },
+    "discount": {
+      "amount": "0.00",
+      "currencyCode": "USD"
+    },
+    "tax": {
+      "amount": "0.00",
+      "currencyCode": "USD"
+    }
+  }
+}

@@ -67,9 +67,13 @@ The default is REVIEW when shipping is missing from the rendered breakdown. Only
 
 ## Install the agent skill or MCP bundle
 
-Download the versioned archives from [Releases](https://github.com/autominhlinh/cartparity/releases/tag/v0.3.0) and verify SHA-256 first. Extract the skill in a private test directory and follow SKILL.md. Enable it through your client's project-level skill mechanism only if intended. It includes an offline script and synthetic examples. No automatic hooks are installed.
+Download the versioned archives from [Releases](https://github.com/autominhlinh/cartparity/releases/tag/v0.4.0) and verify SHA-256 first. Extract the skill in a private test directory and follow SKILL.md. Enable it through your client's project-level skill mechanism only if intended. It includes an offline script and synthetic examples. No automatic hooks are installed.
 
 For a compatible desktop host, review manifest.json before importing the MCPB file. The compressed bundle contains the stdio entry point, comparison core, license and manifest. The server uses Node 22+ and accepts stripped objects only. The MCP client controls whether tool inputs are retained. Use the unpacked MCPB or a trusted local checkout.
+
+## Check the last cart before confirmation
+
+See [Before you pay](SAFETY.md) for time limits, explicit inventory evidence and the additional read-only tool check_checkout_changes.
 
 ## Use the MCP tool
 
@@ -99,7 +103,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-      - uses: autominhlinh/cartparity@v0.3.0
+      - uses: autominhlinh/cartparity@v0.4.0
         with:
           store: fixtures/store.json
           agent: fixtures/agent.json

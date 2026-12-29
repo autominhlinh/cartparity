@@ -1,3 +1,12 @@
+# 0.4.0
+
+- [Before you pay](https://autominhlinh.github.io/cartparity/safety.html) shows changes to price, shipping, fees, variants, quantity, stock and terms. Try 20 cases and save a report locally.
+- Check two fresh snapshots with `cartparity --preflight`, the JavaScript API, GitHub Action or the read-only MCP tool `check_checkout_changes`.
+- Use [stripped Shopify and ACP projections](https://github.com/autominhlinh/cartparity/blob/v0.4.0/SAFETY.md) with explicit inventory and price evidence. The exercise uses synthetic inputs.
+- [Local WooCommerce trial](https://github.com/autominhlinh/cartparity/blob/v0.4.0/BENCHMARK.md) covers a delivery change, quantity update and two injected stock controls. No result authorizes payment.
+
+The original two-quote command remains available. Use Node 22 or later. Check SHA256SUMS.txt before extracting a download.
+
 # 0.3.0
 
 - Download the CartParity MCP bundle or the self-contained checkout skill. Both run with Node 22 or later and accept stripped quotes.

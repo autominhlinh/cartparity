@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import {preflight} from './safety.mjs';
 import {compare,parseQuote} from './core.mjs';
 const version='2025-11-25';
 const name='compare_checkout_quotes';
@@ -8,6 +9,10 @@ const tool={
   inputSchema:{type:'object',properties:{store:{type:'object'},agent:{type:'object'}},required:['store','agent'],additionalProperties:false},
   annotations:{readOnlyHint:true,destructiveHint:false,idempotentHint:true,openWorldHint:false}
 };
+const gate={name:'check_checkout_changes',title:'Check changes before checkout',
+ description:'Compare two stripped CartParity safety snapshots using the server clock. Stop for human confirmation. Never provide private details.',
+ inputSchema:{type:'object',properties:{before:{type:'object'},current:{type:'object'}},required:['before','current'],additionalProperties:false},
+ annotations:{...tool.annotations,idempotentHint:false}};
 let state='new';
 function reply(id,result){process.stdout.write(JSON.stringify({jsonrpc:'2.0',id,result})+'\n')}
 function error(id,code,message){process.stdout.write(JSON.stringify({jsonrpc:'2.0',id,error:{code,message}})+'\n')}
@@ -25,12 +30,17 @@ function handle(line){
   if(method==='initialize'&&state==='new'){
     if(typeof params?.protocolVersion!=='string')return error(id,-32602,'Protocol version required');
     state='starting';
-    return reply(id,{protocolVersion:version,capabilities:{tools:{listChanged:false}},serverInfo:{name:'cartparity',version:'0.3.0'}});
+    return reply(id,{protocolVersion:version,capabilities:{tools:{listChanged:false}},serverInfo:{name:'cartparity',version:'0.4.0'}});
   }
   if(state!=='ready')return error(id,-32002,'Initialize first');
-  if(method==='tools/list')return reply(id,{tools:[tool]});
+  if(method==='tools/list')return reply(id,{tools:[tool,gate]});
   if(method!=='tools/call')return error(id,-32601,'Unknown method');
   const args=params?.arguments;
+  if(params?.name===gate.name){
+    if(!args||Object.keys(args).length!==2||!['before','current'].every(k=>args[k]&&typeof args[k]==='object'&&!Array.isArray(args[k])))return error(id,-32602,'Provide two stripped snapshots');
+    const r=preflight(args.before,args.current);
+    return reply(id,{structuredContent:r,content:[{type:'text',text:JSON.stringify(r)}],isError:false});
+  }
   if(params?.name!==name||!args||Object.keys(args).length!==2||
     !['store','agent'].every(k=>args[k]&&typeof args[k]==='object'&&!Array.isArray(args[k])&&Buffer.byteLength(JSON.stringify(args[k]))<=65536))
     return error(id,-32602,'Provide store and agent projections only');

@@ -44,7 +44,7 @@ const r=spawnSync(process.execPath,['mcp.mjs'],{input:'{\n'+'x'.repeat(66000)+'\
 assert.equal(r.status,0);assert(!/synthetic-only|mug-blue/.test(r.stdout));assert.equal(r.stderr,'');
 const replies=r.stdout.trim().split('\n').map(v=>JSON.parse(v));
 assert.equal(replies[0].error.code,-32700);assert.equal(replies[1].error.code,-32600);
-assert.equal(replies[3].result.tools.length,1);
+assert.equal(replies[3].result.tools.length,2);
 for(const [i,x] of examples().entries())assert.equal(replies[i+4].result.structuredContent.verdict,x.expected);
 assert.equal(replies.at(-3).error.code,-32602);assert.equal(replies.at(-2).error.code,-32601);assert.deepEqual(replies.at(-1).result,{});
 console.log(JSON.stringify({international:rows.length,refund:8,fx:11,action:5,mcp:14,cart:7}));

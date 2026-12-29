@@ -1,5 +1,6 @@
 import {lstatSync,readFileSync,realpathSync,appendFileSync} from 'node:fs';
 import {isAbsolute,relative,resolve,sep} from 'node:path';
+import {preflight} from './safety.mjs';
 import {compare,parseQuote} from './core.mjs';
 function local(input){
  const root=realpathSync(process.env.GITHUB_WORKSPACE);
@@ -16,7 +17,11 @@ function local(input){
  return parseQuote(new TextDecoder('utf-8',{fatal:true}).decode(readFileSync(file)));
 }
 let r;
-try{r=compare(local(process.env.INPUT_STORE),local(process.env.INPUT_AGENT))}
+try{
+ const a=local(process.env.INPUT_STORE),b=local(process.env.INPUT_AGENT);
+ const gate=x=>['checkpoint','shopify-2026-04','acp-2026-04-17'].includes(x?.format);
+ r=gate(a)||gate(b)?preflight(a,b):compare(a,b);
+}
 catch{r={verdict:'REVIEW',exitCode:2,reason:'input'}}
 const fields=r.changes?.map(x=>x.field).join(',')||'';
 if(process.env.GITHUB_OUTPUT)appendFileSync(process.env.GITHUB_OUTPUT,'verdict='+r.verdict+'\nfields='+fields+'\n');

@@ -7,3 +7,9 @@ const dir=new URL('./docs/',import.meta.url);
 mkdirSync(dir,{recursive:true});
 writeFileSync(new URL('index.html',dir),html);
 pair().forEach((q,i)=>writeFileSync(new URL(i?'agent.json':'store.json',dir),JSON.stringify(q,null,2)+'\n'));
+
+import {challenges} from './challenges.mjs';
+const gateCode=['core.mjs','adapters.mjs','safety.mjs','challenges.mjs','lab.js']
+ .map(f=>read(f).replace(/^import .*?;|^export \{.*?;$/gm,'').replace(/^export /gm,'')).join('\n');
+writeFileSync(new URL('safety.html',dir),read('lab.html').replace('/*SAFETY*/',()=>gateCode));
+for(const key of ['before','current'])writeFileSync(new URL(key==='before'?'before.json':'now.json',dir),JSON.stringify(challenges()[0][key],null,2)+'\n');

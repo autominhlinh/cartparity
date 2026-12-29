@@ -57,3 +57,21 @@ We repeated the local installation with WooCommerce Cart Blocks and page scripts
 The cart did not display a separate shipping amount. Strict mode therefore withheld agreement. The optional comparison read the selected shipping amount from WooCommerce client state. Both sources can share state, so this result only supports consistency. Each rate trial also detected an injected one-cent difference and refused a mismatched variant. The automated checks used the same controlled guest session. They did not submit an order.
 
 To repeat, use the fixture recipe above with a Cart Blocks page, a product with Colour options Blue and Red, SKU cup-blue on the blue variation, two taxable rates named Ground and Express, and an extra fixed coupon named second. Use a throwaway store with no payment configuration and the local-only Playwright harness `node probe.mjs 127.0.0.1:8080 14 16`, replacing the sample port, variation ID and cart page ID. The built-in fixture endpoint expects plain permalinks. This harness mutates a guest cart and uses only a loopback origin.
+
+## 0.4.0 · What changed after the quote?
+
+We copied the WordPress 7.1.2 and WooCommerce 10.8.2 engine files from one local project into a disposable environment. We excluded its configuration, customer database, theme and custom plugins. The database was new. Only the test harness and invented catalog were added. This checks the engine versions, without covering the original storefront or any custom pricing logic.
+
+The guest cart used two $12 units of one variation, two fixed coupons ($2 and $1), a $1.50 handling fee and a 10% exclusive tax on discounted items and shipping. We used the same Store API guest session and changed one thing at a time.
+
+| Check | Evidence | Result |
+| --- | --- | --- |
+| Read the cart again | Second API read | MATCH |
+| Switch between $3 and $8 shipping | Selected rate, shipping, tax and total changed. Absolute total difference was $5.50. | DIFF |
+| Raise quantity from two to three | Quantity, items, tax and total changed | DIFF |
+| Reduce available stock to one | Injected into a snapshot copy | DIFF |
+| Remove the stock count | Injected into a snapshot copy | REVIEW |
+
+For reproduction, follow the Cart Blocks fixture setup above with five available units. Obtain separate cart snapshots with the Store API add-item, apply-coupon, select-shipping-rate and update-item operations in a disposable guest session. Use projectBlocks to strip each cart and attach the same fixture stock count, unit amount, option alias, capture times and terms to form checkpoints. Compare each adjacent pair with preflight. Replace only stock in the last two controls. No shopper or payment participated. The two stock controls used declared inventory. They do not measure a live inventory feed.
+
+The separate [20-case exercise](https://autominhlinh.github.io/cartparity/safety.html) uses synthetic Shopify and ACP projections. These outcomes do not establish accuracy on live merchant accounts or independent adoption.

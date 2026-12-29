@@ -25,6 +25,7 @@ jobs:
       - run: node test.mjs
       - run: node verify.mjs
       - run: node blocks-test.mjs
+      - run: node safety-test.mjs
       - name: Compare equal fixtures
         uses: ./
         with:
