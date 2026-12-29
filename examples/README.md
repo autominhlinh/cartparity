@@ -112,6 +112,27 @@ The first four rows use four actual `POST /carts` responses from the sample. The
 
 The basket can agree down to the cent while shipping, fees, tax and the buyer view remain unverified. The handoff stays in review. Every result has `paymentAuthorized: false`.
 
+## Weekly compatibility check
+
+[Open the last runs](https://github.com/autominhlinh/cartparity/actions/workflows/commerce-compatibility.yml) and select a run to see the three revisions in its summary. It runs on Tuesdays at 05:37 UTC. You can reproduce it with Python 3.11+ and Node 22+.
+
+```sh
+node examples/try.mjs
+python3 -I -B examples/check-upstream-test.py
+python3 -I -B examples/check-upstream.py
+```
+
+The first two commands run offline. The last reads public GitHub sources at resolved commits. It needs no account or token. It never imports or executes downloaded code.
+
+| Finding | Next step |
+| --- | --- |
+| WooCommerce `KNOWN #72796` | The stable release or development branch still contains the [fallback mismatch](https://github.com/woocommerce/woocommerce/issues/72796). Keep the shipping row in review. |
+| WooCommerce `REGISTERED NAME` | The fallback uses the registered name. Rerun the browser test on an untouched legacy cart to verify what shoppers see. |
+| UCP `MATCH` | The sample still declares the expected protocol and cart capability, SDK range, test helpers, endpoint and flower prices. Use the pinned test above for actual HTTP behavior. |
+| `REVIEW` | Check the named revision or retry if a download failed. Review changes before updating the fixture or pin. |
+
+A green run means the observed source shapes are recognized. The known WooCommerce bug is reported separately. New or missing evidence fails the check. The workflow reads the latest stable WooCommerce release, WooCommerce trunk and the UCP sample's main branch. It never publishes packages, comments on issues or touches a store.
+
 ## Have a different result?
 
 [Open an issue](https://github.com/autominhlinh/cartparity/issues/new) with the version, a tiny invented case and the expected and observed decisions. Leave out store URLs, screenshots of real orders, request bodies, addresses, tokens and session data.

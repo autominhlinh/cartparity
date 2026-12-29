@@ -1,0 +1,35 @@
+name: Commerce compatibility
+on:
+  schedule:
+    - cron: '37 5 * * 2'
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - examples/**
+      - .github/workflows/commerce-compatibility.yml
+
+permissions:
+  contents: read
+
+jobs:
+  contracts:
+    if: github.repository == 'autominhlinh/cartparity'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Check generated baskets and monitor controls
+        run: |
+          node examples/try.mjs
+          python3 -I -B examples/check-upstream-test.py
+      - name: Compare public source at resolved commits
+        if: github.event_name != 'pull_request'
+        shell: bash
+        run: |
+          python3 -I -B examples/check-upstream.py | tee -a "$GITHUB_STEP_SUMMARY"
