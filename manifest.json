@@ -13,7 +13,7 @@
     "url": "https://github.com/autominhlinh/cartparity.git"
   },
   "homepage": "https://autominhlinh.github.io/cartparity/",
-  "documentation": "https://github.com/autominhlinh/cartparity/blob/v0.5.0/INTEGRATIONS.md",
+  "documentation": "https://github.com/autominhlinh/cartparity/blob/v0.6.0/HANDOFF.md",
   "support": "https://github.com/autominhlinh/cartparity/issues",
   "license": "MIT",
   "server": {

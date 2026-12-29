@@ -1,4 +1,4 @@
-# 0.6.0 · Unreleased
+# 0.6.0
 
 - [Follow a cart handoff](HANDOFF.md) from a shopping agent to the store and the buyer’s view. Try twelve examples in the offline lab.
 - Run the comparison from the CLI, JavaScript, the portable skill, the local Action or the read-only MCP tool. Results identify the first disagreement without displaying private values.
