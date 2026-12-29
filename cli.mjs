@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import {openSync,fstatSync,closeSync,readSync,lstatSync} from 'node:fs';
+import {labRequest,benchmark} from './shop.mjs';
 import {preflight} from './safety.mjs';
 import {compare,parseQuote} from './core.mjs';
 function read(path){
@@ -17,9 +18,15 @@ function read(path){
 }
 const args=process.argv.slice(2);
 if(args.length===1&&args[0]==='--version'){
-  console.log('0.4.0');
+  console.log('0.5.0');
 }else if(args.length===1&&args[0]==='--help'){
-  console.log('cartparity STORE.json AGENT.json\ncartparity --preflight BEFORE.json CURRENT.json\n0 match | 1 difference | 2 review or invalid input');
+  console.log('cartparity STORE.json AGENT.json\ncartparity --preflight BEFORE.json CURRENT.json\ncartparity lab catalog | cartparity lab benchmark | cartparity lab REQUEST.json\n0 match | 1 difference | 2 review or invalid input');
+}else if(args[0]==='lab'&&args.length===2){
+  let result;
+  try{result=args[1]==='benchmark'?benchmark():labRequest(args[1]==='catalog'?{op:'catalog'}:read(args[1]))}
+  catch{result=labRequest(null)}
+  console.log(JSON.stringify(result,null,2));
+  process.exitCode=result.error?2:result.correct===false||result.passed===false?1:0;
 }else{
   let result;
   try{

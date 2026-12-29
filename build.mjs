@@ -13,3 +13,8 @@ const gateCode=['core.mjs','adapters.mjs','safety.mjs','challenges.mjs','lab.js'
  .map(f=>read(f).replace(/^import .*?;|^export \{.*?;$/gm,'').replace(/^export /gm,'')).join('\n');
 writeFileSync(new URL('safety.html',dir),read('lab.html').replace('/*SAFETY*/',()=>gateCode));
 for(const key of ['before','current'])writeFileSync(new URL(key==='before'?'before.json':'now.json',dir),JSON.stringify(challenges()[0][key],null,2)+'\n');
+
+const shopCode=['core.mjs','adapters.mjs','safety.mjs','shop.mjs','shop.js']
+ .map(f=>read(f).replace(/^import .*?;|^export \{.*?;$/gm,'').replace(/^export /gm,'')).join('\n');
+const shopHtml=read('shop.html').replace('/*STYLE*/',()=>read('shop.css')).replace('/*SHOP*/',()=>shopCode);
+writeFileSync(new URL('storefront.html',dir),shopHtml);

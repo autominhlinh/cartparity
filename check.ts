@@ -17,3 +17,6 @@ export const compareRendered=compareBlocks;
 
 import {preflight} from 'cartparity/safety';
 export const denied:false=preflight({},{}).paymentAuthorized;
+
+import {labRequest} from 'cartparity/lab';
+export const offline:true=labRequest({op:'catalog'}).simulation;

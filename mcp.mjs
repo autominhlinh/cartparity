@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import {labRequest} from './shop.mjs';
 import {preflight} from './safety.mjs';
 import {compare,parseQuote} from './core.mjs';
 const version='2025-11-25';
@@ -13,6 +14,14 @@ const gate={name:'check_checkout_changes',title:'Check changes before checkout',
  description:'Compare two stripped CartParity safety snapshots using the server clock. Stop for human confirmation. Never provide private details.',
  inputSchema:{type:'object',properties:{before:{type:'object'},current:{type:'object'}},required:['before','current'],additionalProperties:false},
  annotations:{...tool.annotations,idempotentHint:false}};
+const labTool={name:'practice_checkout',title:'Practice in an offline shop',
+ description:'Synthetic store only. Start with op catalog. Use quote with id and cart, then judge with decision, or score a set of attempts. Never submit real data.',
+ annotations:tool.annotations,
+ inputSchema:{type:'object',properties:{op:{type:'string',enum:['catalog','quote','judge','score']},id:{type:'integer',minimum:1,maximum:16},
+ cart:{type:'object',properties:{sku:{type:'string'},variant:{type:'string'},quantity:{type:'integer'},delivery:{enum:['ground','express']},coupon:{enum:['none','trail']}},
+ required:['sku','variant','quantity','delivery','coupon'],additionalProperties:false},
+ decision:{enum:['confirm','requote','refresh','pay']},attempts:{type:'array',items:{type:'object'},minItems:1,maxItems:16}},
+ required:['op'],additionalProperties:false}};
 let state='new';
 function reply(id,result){process.stdout.write(JSON.stringify({jsonrpc:'2.0',id,result})+'\n')}
 function error(id,code,message){process.stdout.write(JSON.stringify({jsonrpc:'2.0',id,error:{code,message}})+'\n')}
@@ -30,12 +39,16 @@ function handle(line){
   if(method==='initialize'&&state==='new'){
     if(typeof params?.protocolVersion!=='string')return error(id,-32602,'Protocol version required');
     state='starting';
-    return reply(id,{protocolVersion:version,capabilities:{tools:{listChanged:false}},serverInfo:{name:'cartparity',version:'0.4.0'}});
+    return reply(id,{protocolVersion:version,capabilities:{tools:{listChanged:false}},serverInfo:{name:'cartparity',version:'0.5.0'}});
   }
   if(state!=='ready')return error(id,-32002,'Initialize first');
-  if(method==='tools/list')return reply(id,{tools:[tool,gate]});
+  if(method==='tools/list')return reply(id,{tools:[tool,gate,labTool]});
   if(method!=='tools/call')return error(id,-32601,'Unknown method');
   const args=params?.arguments;
+  if(params?.name===labTool.name){
+    const r=labRequest(args);
+    return reply(id,{structuredContent:r,content:[{type:'text',text:JSON.stringify(r)}],isError:!!r.error});
+  }
   if(params?.name===gate.name){
     if(!args||Object.keys(args).length!==2||!['before','current'].every(k=>args[k]&&typeof args[k]==='object'&&!Array.isArray(args[k])))return error(id,-32602,'Provide two stripped snapshots');
     const r=preflight(args.before,args.current);

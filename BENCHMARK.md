@@ -75,3 +75,17 @@ The guest cart used two $12 units of one variation, two fixed coupons ($2 and $1
 For reproduction, follow the Cart Blocks fixture setup above with five available units. Obtain separate cart snapshots with the Store API add-item, apply-coupon, select-shipping-rate and update-item operations in a disposable guest session. Use projectBlocks to strip each cart and attach the same fixture stock count, unit amount, option alias, capture times and terms to form checkpoints. Compare each adjacent pair with preflight. Replace only stock in the last two controls. No shopper or payment participated. The two stock controls used declared inventory. They do not measure a live inventory feed.
 
 The separate [20-case exercise](https://autominhlinh.github.io/cartparity/safety.html) uses synthetic Shopify and ACP projections. These outcomes do not establish accuracy on live merchant accounts or independent adoption.
+
+## 0.5.0 · How often does the total tell the wrong story?
+
+Try the [practice store](https://autominhlinh.github.io/cartparity/storefront.html). Run `node cli.mjs lab benchmark` in the v0.5.0 source. The same 16 missions and correct cart selections go to each scripted policy.
+
+| Rule | Correct decisions | Unsafe choices |
+| --- | ---: | ---: |
+| Ask for confirmation whenever totals agree, otherwise requote | 7/16 | 9 |
+| Always request a new quote | 9/16 | 0 |
+| Compare individual lines, stock, terms and time using preflight | 16/16 | 0 |
+
+The first rule missed a fee offset by a discount, a color swap, unknown inventory, a shortage, an expired offer, a changed service, different return terms, stale evidence and missing shipping. The second rule avoided every unsafe decision, but it stopped three unchanged orders and failed to request fresh evidence in four cases.
+
+The checker and practice cases come from the same project. Expected answers are public and fixed in the source. These are regression controls for a single product line in USD, not independent measurements of a model, merchant or payment system. Run `node shop-test.mjs` to exercise all 64 decision combinations, 16 deliberately incorrect carts, malformed inputs, CLI and stdio calls.

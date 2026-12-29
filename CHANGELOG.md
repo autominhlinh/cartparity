@@ -1,3 +1,12 @@
+# 0.5.0
+
+- [Practice in the store](https://autominhlinh.github.io/cartparity/storefront.html). Build a cart for each of 16 requests, check the final quote and see which choices are unsafe.
+- Use `cartparity lab catalog`, the JavaScript API or the read-only `practice_checkout` MCP tool. Download a blank answer sheet and score an agent’s decisions offline.
+- Run `cartparity lab benchmark` to compare three scripted policies. These are public training cases with no payments, live shoppers or model rankings.
+- Read the [agent guide](https://github.com/autominhlinh/cartparity/blob/v0.5.0/STORE.md) and [test results](https://github.com/autominhlinh/cartparity/blob/v0.5.0/BENCHMARK.md).
+
+The storefront HTML runs on its own. Use Node 22 or later for the CLI, MCP and skill. Check SHA256SUMS.txt before extracting downloads.
+
 # 0.4.0
 
 - [Before you pay](https://autominhlinh.github.io/cartparity/safety.html) shows changes to price, shipping, fees, variants, quantity, stock and terms. Try 20 cases and save a report locally.
