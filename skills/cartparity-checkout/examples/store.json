@@ -1,0 +1,29 @@
+{
+  "format": "woo",
+  "context": {
+    "market": "US-OR",
+    "buyer": "guest",
+    "delivery": "ground",
+    "promotion": "eligible",
+    "window": "slot-1",
+    "policy": "shared",
+    "taxMode": "exclusive",
+    "expectedCurrency": "USD"
+  },
+  "items": [
+    {
+      "sku": "mug-blue",
+      "quantity": 1
+    }
+  ],
+  "totals": {
+    "currency_code": "USD",
+    "currency_minor_unit": 2,
+    "total_items": "1000",
+    "total_shipping": "300",
+    "total_fees": "0",
+    "total_discount": "0",
+    "total_tax": "0",
+    "total_price": "1300"
+  }
+}

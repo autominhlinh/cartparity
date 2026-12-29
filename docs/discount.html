@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The two-dollar coupon that broke my checkout test | CartParity</title>
+<style>
+body{margin:auto;padding:32px 6%;max-width:710px;color:#181934;font:18px/1.65 system-ui;background:#fbfbff}
+a{color:#4432ad}h1,h2{line-height:1.12;letter-spacing:-.04em}h1{font-size:clamp(36px,6vw,58px)}
+figure{margin:30px 0;background:white;border:1px solid #dedcf4;border-radius:14px;padding:20px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}td,th{padding:8px 0;text-align:right;border-bottom:1px solid #e2e2ef}td:first-child,th:first-child{text-align:left}figcaption,footer{color:#5a5d78;font-size:15px;margin-top:20px}code{background:#eae9fb;padding:2px 5px;border-radius:5px;overflow-wrap:anywhere}
+</style></head>
+<body><nav><a href="./">CartParity</a> / Field notes</nav>
+<article>
+<h1>The two-dollar coupon that broke my checkout test</h1>
+<p>One mug passed. Two mugs passed. Then I applied a coupon and the test could no longer read the bill.</p>
+<p>I was comparing the classic WooCommerce cart in Chrome with the Store API response from the same guest session. The store ran locally. The products, tax rate and fee rule were fixtures.</p>
+<figure><table><thead><tr><th>Two mugs</th><th>Before</th><th>After</th></tr></thead><tbody>
+<tr><td>Items</td><td>$20.00</td><td>$20.00</td></tr>
+<tr><td>Ground shipping</td><td>$3.00</td><td>$3.00</td></tr>
+<tr><td>Handling</td><td>$1.50</td><td>$1.50</td></tr>
+<tr><td>Coupon</td><td>$0.00</td><td>–$2.00</td></tr>
+<tr><td>Tax</td><td>$2.30</td><td>$2.10</td></tr>
+<tr><th>Payable</th><th>$26.80</th><th>$24.60</th></tr></tbody></table>
+<figcaption>The $2 coupon also reduced the taxable amount. The final bill dropped by $2.20.</figcaption></figure>
+<h2>Three marks that look almost alike</h2>
+<p>The parser recognized a hyphen-minus <code>-</code> and a mathematical minus <code>−</code>. The cart rendered an en dash <code>–</code>, Unicode U+2013. The API expressed the discount as the positive string <code>"200"</code> in cents.</p>
+<p>I had assumed that knowing the currency and the decimal separator was enough. One look at the raw text of the discount cell showed where that assumption failed.</p>
+<h2>Why the fix is small</h2>
+<p>The reader accepts the three marks only at the start of a discount line. It keeps the discount as a positive reduction and checks the final arithmetic once. Stripping every unfamiliar character could silently turn a malformed fee into a valid charge.</p>
+<p>After the change, the browser, API and local MCP tool agreed on all three carts. I then changed a copy of each API quote by one cent and removed shipping from another copy. Each price change produced DIFF. Every incomplete pair produced REVIEW.</p>
+<h2>Try the case that fooled the total check</h2>
+<p><a href="./">Open the comparison</a> and choose <strong>Hidden by a discount</strong>. Both bills show $13. One contains a $5 fee and an offsetting $5 reduction. A test that reads only the last line will pass.</p>
+<p><a href="https://github.com/autominhlinh/cartparity/blob/v0.3.0/BENCHMARK.md">Reproduce the checks</a> with invented data. Never upload a customer cart.</p>
+</article><footer>CartParity maintainers · 29 December 2026. Written with AI assistance. These are local trial results. No customer was charged.</footer></body></html>

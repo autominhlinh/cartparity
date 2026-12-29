@@ -24,6 +24,7 @@ jobs:
       - run: git diff --exit-code -- docs
       - run: node test.mjs
       - run: node verify.mjs
+      - run: node blocks-test.mjs
       - name: Compare equal fixtures
         uses: ./
         with:

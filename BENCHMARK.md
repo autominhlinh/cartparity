@@ -44,3 +44,16 @@ The coupon initially failed extraction. The rendered discount contained an en da
 For each cart a separate in-memory change to both subtotal and payable by one cent produced DIFF. Removing the shipping amount produced REVIEW. The six injected controls were separate from the three original reads. No order or real customer participated.
 
 [Reproduction procedure](INTEGRATIONS.md). The deterministic suite separately checks 65 quote pairs across 13 currencies, eight refund cases and 11 rate and rounding cases. The client trial used MCP SDK 1.32.3 through stdio. It tested 14 examples, one mixed-format pair and rejection of an unknown tool. No hosted connector or global client configuration was required.
+
+## 0.3.0 Cart Blocks trial, 29 December 2026
+
+We repeated the local installation with WooCommerce Cart Blocks and page scripts enabled. A new variable product had Blue and Red options. We added two Blue cups at $12 each, applied $2 and $1 fixed-cart coupons and selected each taxable flat rate in turn. Handling was $1.50, with the same 10% tax setup as before.
+
+| Service | Store API total | Visible total | Strict comparison | Client-rate comparison |
+| --- | --- | --- | --- | --- |
+| Ground, $3 | $27.90 | $27.90 | REVIEW | MATCH |
+| Express, $8 | $33.40 | $33.40 | REVIEW | MATCH |
+
+The cart did not display a separate shipping amount. Strict mode therefore withheld agreement. The optional comparison read the selected shipping amount from WooCommerce client state. Both sources can share state, so this result only supports consistency. Each rate trial also detected an injected one-cent difference and refused a mismatched variant. The automated checks used the same controlled guest session. They did not submit an order.
+
+To repeat, use the fixture recipe above with a Cart Blocks page, a product with Colour options Blue and Red, SKU cup-blue on the blue variation, two taxable rates named Ground and Express, and an extra fixed coupon named second. Use a throwaway store with no payment configuration and the local-only Playwright harness `node probe.mjs 127.0.0.1:8080 14 16`, replacing the sample port, variation ID and cart page ID. The built-in fixture endpoint expects plain permalinks. This harness mutates a guest cart and uses only a loopback origin.

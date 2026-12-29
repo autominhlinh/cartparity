@@ -15,7 +15,9 @@ function read(path){
   }finally{closeSync(fd)}
 }
 const args=process.argv.slice(2);
-if(args.length===1&&args[0]==='--help'){
+if(args.length===1&&args[0]==='--version'){
+  console.log('0.3.0');
+}else if(args.length===1&&args[0]==='--help'){
   console.log('cartparity STORE.json AGENT.json\n0 match | 1 difference | 2 review or invalid input');
 }else{
   let result;

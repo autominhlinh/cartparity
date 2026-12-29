@@ -31,7 +31,7 @@ if (decision.verdict !== 'MATCH') throw Error(decision.verdict);
 
 The caller controls navigation and credentials. Never use an untrusted page or remote store. A failed request, timeout or parse error must stop the check. Never log the raw response. The helper drops addresses and raw product IDs. Use anonymous aliases unique to the comparison. The caller must verify product identity, shipping instance, coupon identity, buyer eligibility, region, quote age and tax rules. The adapter cannot establish these conditions from totals.
 
-This first adapter is limited to USD with a dollar sign and two decimals, a single shipping package and flat rate, simple products, explicit exclusive tax, and at most one fee and one coupon. No cart blocks, locale guessing, variable products or payment screens. Use the [projection format](FORMAT.md) for other cases. Generic conversion and refund helpers are separate.
+This first adapter is limited to USD with a dollar sign and two decimals, a single shipping package and flat rate, simple products, explicit exclusive tax, and at most one fee and one coupon. The classic reader does not handle blocks, locale guessing, variable products or payment screens. Use the [projection format](FORMAT.md) for other cases. Generic conversion and refund helpers are separate.
 
 ### Reproduce the local store trial
 
@@ -44,6 +44,32 @@ node integration.mjs 127.0.0.1:8080 10 12
 ```
 
 The trial adds products and applies a coupon in temporary guest sessions. It reads the cart HTML and Store API in the same session. It compares amounts, modifies copies in memory to test two failure paths, and pipes the stripped projections into the local MCP process. It stops at the cart. See [observations](BENCHMARK.md).
+
+## Read Cart Blocks
+
+Use the separate blocks adapter with a settled local guest cart. Use the same local origin and response checks as the classic example. The settings below expect two independent fixed coupons, a known variation and one of two flat rates. Obtain the actual rate ID from the fixture setup.
+
+```js
+import {compareBlocks} from './blocks.mjs';
+const options = {
+  context: {market:'US-CA', buyer:'guest', delivery:'ground', promotion:'two',
+    window:'run-1', policy:'shared', taxMode:'exclusive', expectedCurrency:'USD'},
+  products: [{sku:'cup-blue', alias:'item-a', name:'Ceramic cup', options:['Colour: Blue']}],
+  coupons: ['mugtest','second'], fees: ['Handling'],
+  service: 'Ground', rateId: 'flat_rate:1', allowClientRate: false
+};
+const result = await compareBlocks(page, await response.json(), options);
+```
+
+Use exact labels and anonymous variant aliases unique within the pair. Distinct attribute sets and quantities must match. The adapter checks the selected rate ID and name against WooCommerce client state and the supplied API snapshot. One shipping package, up to ten distinct fees and up to ten coupons are supported. The comparison covers the aggregate discount. It does not verify how the merchant allocated each coupon.
+
+The default is REVIEW when shipping is missing from the rendered breakdown. Only set allowClientRate to true when explicitly testing client-state consistency. A shippingSource of client-rate means the amount came from WooCommerce's browser data store. The browser and API can share that data. This cannot prove what a customer saw for shipping. For buyer-visible audits keep the default. Use the English USD layout, exclusive tax and a settled page. Unsupported themes, missing labels, changing quantities or delivery mismatches require review.
+
+## Install the agent skill or MCP bundle
+
+Download the versioned archives from [Releases](https://github.com/autominhlinh/cartparity/releases/tag/v0.3.0) and verify SHA-256 first. Extract the skill in a private test directory and follow SKILL.md. Enable it through your client's project-level skill mechanism only if intended. It includes an offline script and synthetic examples. No automatic hooks are installed.
+
+For a compatible desktop host, review manifest.json before importing the MCPB file. The compressed bundle contains the stdio entry point, comparison core, license and manifest. The server uses Node 22+ and accepts stripped objects only. The MCP client controls whether tool inputs are retained. Use the unpacked MCPB or a trusted local checkout.
 
 ## Use the MCP tool
 
@@ -73,7 +99,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-      - uses: autominhlinh/cartparity@v0.2.0
+      - uses: autominhlinh/cartparity@v0.3.0
         with:
           store: fixtures/store.json
           agent: fixtures/agent.json

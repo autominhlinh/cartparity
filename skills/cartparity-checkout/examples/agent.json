@@ -1,0 +1,51 @@
+{
+  "format": "ucp",
+  "context": {
+    "market": "US-OR",
+    "buyer": "guest",
+    "delivery": "ground",
+    "promotion": "eligible",
+    "window": "slot-1",
+    "policy": "shared",
+    "taxMode": "exclusive",
+    "expectedCurrency": "USD"
+  },
+  "version": "2026-08-25",
+  "status": "ready_for_complete",
+  "currency": "USD",
+  "line_items": [
+    {
+      "item": {
+        "id": "mug-blue"
+      },
+      "quantity": 1
+    }
+  ],
+  "noDiscount": false,
+  "totals": [
+    {
+      "type": "subtotal",
+      "amount": 1000
+    },
+    {
+      "type": "fulfillment",
+      "amount": 300
+    },
+    {
+      "type": "fee",
+      "amount": 500
+    },
+    {
+      "type": "discount",
+      "amount": -500
+    },
+    {
+      "type": "tax",
+      "amount": 0
+    },
+    {
+      "type": "total",
+      "amount": 1300
+    }
+  ]
+}

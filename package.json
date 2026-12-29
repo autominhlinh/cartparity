@@ -1,8 +1,7 @@
 {
   "name": "cartparity",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "type": "module",
-  "private": true,
   "license": "MIT",
   "description": "Compare anonymized checkout quotes offline",
   "engines": {
@@ -25,10 +24,14 @@
       "types": "./checkout.d.mts",
       "default": "./checkout.mjs"
     },
-    "./international": "./international.mjs"
+    "./international": "./international.mjs",
+    "./blocks": {
+      "types": "./blocks.d.mts",
+      "default": "./blocks.mjs"
+    }
   },
   "scripts": {
-    "test": "node test.mjs && node verify.mjs",
+    "test": "node test.mjs && node verify.mjs && node blocks-test.mjs",
     "build": "node build.mjs"
   },
   "files": [
@@ -45,6 +48,24 @@
     "check.ts",
     "INTEGRATIONS.md",
     "CHANGELOG.md",
-    "action.yml"
-  ]
+    "action.yml",
+    "skills",
+    "manifest.json"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/autominhlinh/cartparity.git"
+  },
+  "homepage": "https://autominhlinh.github.io/cartparity/",
+  "bugs": {
+    "url": "https://github.com/autominhlinh/cartparity/issues"
+  },
+  "keywords": [
+    "woocommerce",
+    "checkout",
+    "mcp",
+    "playwright",
+    "cart"
+  ],
+  "mcpName": "io.github.autominhlinh/cartparity"
 }

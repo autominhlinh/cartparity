@@ -6,11 +6,15 @@ A store and a shopping agent both quote **$13**. The agent has added a $5 servic
 
 Choose **Hidden by a discount**. Look at the two highlighted lines, then open **Agent result**. Switch to **Different delivery** to see why a higher total can be inconclusive.
 
-## Test a checkout in 0.2.0
+## Test a checkout in 0.3.0
 
 [Read a WooCommerce cart, call the MCP server or add a CI check](INTEGRATIONS.md). The classic cart trial covers a guest basket before and after a coupon. An independent storefront integration is still needed to validate other configurations.
 
-[Download the release](https://github.com/autominhlinh/cartparity/releases/tag/v0.2.0) or use the browser. The local server and CLI require Node 22 or later. No global configuration is needed.
+[Download the release](https://github.com/autominhlinh/cartparity/releases/tag/v0.3.0) or use the browser. The local server and CLI require Node 22 or later. No global configuration is needed.
+
+[Read the coupon field note](https://autominhlinh.github.io/cartparity/discount.html) · [Agent Skill](skills/cartparity-checkout/SKILL.md) · [MCP bundle](https://github.com/autominhlinh/cartparity/releases/download/v0.3.0/cartparity-0.3.0.mcpb)
+
+The checkout skill includes its own two fixtures and a local comparison script. It works with Node 22+ and needs no server. The MCP bundle provides a read-only tool for clients that support Node-based bundles. Inspect the [manifest](manifest.json) before use.
 
 ## Use it offline
 
@@ -63,6 +67,7 @@ Catch parser exceptions as REVIEW. Use only trusted local fixture paths and test
 ```sh
 node build.mjs
 node test.mjs
+node blocks-test.mjs
 node verify.mjs
 ```
 
@@ -70,6 +75,6 @@ For the browser checks, install the Python Playwright package in an isolated env
 
 ## Boundaries
 
-This is an offline comparator of declared amounts. The classic cart helper reads a test page and a supplied Store API snapshot. It cannot confirm product identity, calculate tax liability or process a payment. WooCommerce and UCP support covers the [specific stripped formats](FORMAT.md). Per-product price allocation, full protocol validation, live foreign exchange and tax rounding policies remain out of scope.
+This is an offline comparator of declared amounts. The classic and blocks cart helpers read a test page and a supplied Store API snapshot. It cannot confirm product identity, calculate tax liability or process a payment. WooCommerce and UCP support covers the [specific stripped formats](FORMAT.md). Per-product price allocation, full protocol validation, live foreign exchange and tax rounding policies remain out of scope.
 
 [Report a reproducible case](REPORT.md) · [MIT license](LICENSE.txt)

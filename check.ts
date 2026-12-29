@@ -12,3 +12,5 @@ decimal('1','XYZ');
 import {compareCart,projectCart} from 'cartparity/checkout';
 export const reader=compareCart;
 export const projection=projectCart;
+import {compareBlocks} from 'cartparity/blocks';
+export const compareRendered=compareBlocks;
