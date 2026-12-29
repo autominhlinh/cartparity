@@ -29,6 +29,7 @@ jobs:
       - run: node shop-test.mjs
       - run: node handoff-test.mjs
       - run: node compatibility-test.mjs
+      - run: node examples/try.mjs
       - name: Exercise the agent handoff with fictional baskets
         run: node agent-kit.mjs verify
       - name: Compare equal fixtures

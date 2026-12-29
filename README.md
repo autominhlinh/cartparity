@@ -8,6 +8,10 @@ A store and a shopping agent both quote **$13**. One has a $5 service fee and a 
 
 **[Compare the two quotes](https://autominhlinh.github.io/cartparity/)** and choose **Hidden by a discount**. Open **Agent result** to see the two changed lines. Choose **Different delivery** to see why a higher total can be inconclusive.
 
+## Try two real integrations
+
+[Run the WooCommerce and UCP examples](examples/README.md). A shipping charge disappears from the Cart Block while the total stays right. A flower shop returns the expected $28 basket but leaves delivery unpriced. Start with `node examples/try.mjs` from this checkout.
+
 ## Test a shopping agent
 
 [Open the practice store](https://autominhlinh.github.io/cartparity/storefront.html) and pick a buyer request. Build the cart, compare the final quote and decide whether to ask for confirmation, get a new quote or refresh missing evidence. All 16 missions use invented products. Nothing can be purchased.

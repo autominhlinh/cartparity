@@ -2,6 +2,11 @@
 
 Start with the local [browser comparison](docs/index.html) or the two [example files](docs/). Use only invented data in shared workspaces. The tools compare quotes. They never approve, place or refund an order.
 
+## Run a test with an external project
+
+- [WooCommerce and Playwright](examples/README.md#woocommerce-and-playwright) checks a selected rate, shipping tax and visible amounts separately. Change one fallback marker in a local HTML response and watch the shipping row return.
+- [UCP flower shop](examples/README.md#ucp-flower-shop) checks four cart responses from the pinned sample server. Find a missing coupon before handing the basket back to a shopper.
+
 ## Read a WooCommerce classic cart
 
 The Playwright helper reads a rendered, English classic cart. Supply the Store API response from the same browser context. The following example assumes a disposable local store, one flat-rate service, a taxable blue mug, one fee and one coupon. Set fee and coupon counts independently from your test setup. A confirmed absence is represented by zero. An expected row missing from either side requires review.
