@@ -1,0 +1,134 @@
+name: Verified release
+on:
+  pull_request:
+  workflow_dispatch:
+  release:
+    types: [published]
+
+permissions: {}
+concurrency:
+  group: verified-release-${{ github.event_name == 'release' && 'stable' || github.run_id }}
+  cancel-in-progress: false
+
+jobs:
+  inspect:
+    if: github.repository == 'autominhlinh/cartparity' && (github.event_name != 'release' || (github.actor == 'autominhlinh' && github.triggering_actor == 'autominhlinh' && github.event.release.prerelease == false && startsWith(github.ref, 'refs/tags/v')))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      version: ${{ steps.gate.outputs.version }}
+      mcp: ${{ steps.gate.outputs.mcp }}
+      server: ${{ steps.gate.outputs.server }}
+      server_hash: ${{ steps.gate.outputs.server_hash }}
+      npm: ${{ steps.gate.outputs.npm }}
+      tgz: ${{ steps.gate.outputs.tgz }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.13'
+      - name: Exercise rejection cases
+        run: python tools/test_publication.py
+      - name: Rehearse the locked public release without publishing
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python tools/publication.py rehearse
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.18.0'
+          package-manager-cache: false
+      - name: Verify owner, tag, main, CI, files and registry state
+        id: gate
+        if: github.event_name == 'release'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python tools/publication.py plan
+      - name: Install the exact tarball and exercise the CLI
+        if: github.event_name == 'release'
+        run: |
+          mkdir "$RUNNER_TEMP/preview"
+          cd "$RUNNER_TEMP/preview"
+          npm install --ignore-scripts --no-audit --no-fund "$RUNNER_TEMP"/reviewed/*.tgz
+          npx --offline cartparity lab benchmark
+  npm:
+    needs: inspect
+    if: github.event_name == 'release' && needs.inspect.outputs.npm == 'true'
+    environment: npm-release
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.18.0'
+          package-manager-cache: false
+      - name: Publish the exact tarball with npm Trusted Publishing
+        env:
+          VERSION: ${{ needs.inspect.outputs.version }}
+          EXPECTED: ${{ needs.inspect.outputs.tgz }}
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          file="cartparity-$VERSION.tgz"
+          curl -fsSL --retry 2 -o "$file" "https://github.com/autominhlinh/cartparity/releases/download/v$VERSION/$file"
+          echo "$EXPECTED  $file" | sha256sum -c -
+          npm publish "./$file" --registry=https://registry.npmjs.org --ignore-scripts --access public
+
+  mcp:
+    needs: [inspect, npm]
+    if: always() && github.event_name == 'release' && needs.inspect.result == 'success' && needs.inspect.outputs.mcp == 'true' && (needs.npm.result == 'success' || needs.inspect.outputs.npm == 'false')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    permissions:
+      id-token: write
+    steps:
+      - name: Publish the verified MCPB reference with GitHub OIDC
+        env:
+          SERVER_DATA: ${{ needs.inspect.outputs.server }}
+          SERVER_HASH: ${{ needs.inspect.outputs.server_hash }}
+          VERSION: ${{ needs.inspect.outputs.version }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          printf '%s' "$SERVER_DATA" | base64 -d > server.json
+          echo "$SERVER_HASH  server.json" | sha256sum -c -
+          jq -e --arg v "$VERSION" '.name == "io.github.autominhlinh/cartparity" and .version == $v and (.packages | length) == 1 and .packages[0].identifier == ("https://github.com/autominhlinh/cartparity/releases/download/v"+$v+"/cartparity-"+$v+".mcpb")' server.json >/dev/null
+          curl --fail --silent --show-error --location --retry 2 -o publisher.tar.gz https://github.com/modelcontextprotocol/registry/releases/download/v1.8.53/mcp-publisher_linux_amd64.tar.gz
+          echo 'b9517fc6841361743e14153002a62c0ffc1ec69e51579427cfcd7715bfa7edfa  publisher.tar.gz' | sha256sum -c -
+          tar xzf publisher.tar.gz mcp-publisher
+          ./mcp-publisher login github-oidc
+          ./mcp-publisher publish
+
+  readback:
+    needs: [inspect, mcp, npm]
+    if: always() && github.event_name == 'release' && needs.inspect.result == 'success' && (needs.mcp.result == 'success' || needs.inspect.outputs.mcp == 'false') && (needs.npm.result == 'success' || needs.inspect.outputs.npm == 'false')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Check published versions and bytes
+        run: python3 tools/publication.py readback
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.18.0'
+          package-manager-cache: false
+      - name: Test a fresh, anonymous install
+        env:
+          VERSION: ${{ needs.inspect.outputs.version }}
+        run: |
+          cd "$RUNNER_TEMP"
+          npm install --ignore-scripts --no-fund --no-audit "cartparity@$VERSION"
+          npx --offline cartparity --version | grep -Fx "$VERSION"
+          npx --offline cartparity lab benchmark
