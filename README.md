@@ -1,21 +1,21 @@
 # CartParity
 
-**[Try the Agent Commerce Test Lab](https://autominhlinh.github.io/cartparity/storefront.html)** · [Agent guide](STORE.md) · [Compare strategies](BENCHMARK.md)
+A store and a shopping agent both quote **$13**. One has a $5 service fee and a $5 discount. Checking the total alone misses both.
 
-Pick the right items for a buyer and decide whether to stop when the quote changes. The practice store has 16 missions and a downloadable scorecard. No account or real orders.
+**[Compare the two quotes](https://autominhlinh.github.io/cartparity/)** and choose **Hidden by a discount**. Open **Agent result** to see the two changed lines. Choose **Different delivery** to see why a higher total can be inconclusive.
+
+## Test a shopping agent
+
+[Open the practice store](https://autominhlinh.github.io/cartparity/storefront.html) and pick a buyer request. Build the cart, compare the final quote and decide whether to ask for confirmation, get a new quote or refresh missing evidence. All 16 missions use invented products. Nothing can be purchased.
+
+To try the scripted examples in an empty project, use Node.js 22 or later.
 
 ```sh
 npm install cartparity@0.5.0
 npx --offline cartparity lab benchmark
 ```
 
-## Compare two quotes
-
-A store and a shopping agent both quote **$13**. The agent has added a $5 service fee and a $5 discount. Would your checkout test notice?
-
-[Compare quotes in your browser](https://autominhlinh.github.io/cartparity/) · [Input guide](FORMAT.md) · [Benchmark](BENCHMARK.md)
-
-Choose **Hidden by a discount**. Look at the two highlighted lines, then open **Agent result**. Switch to **Different delivery** to see why a higher total can be inconclusive.
+The total-only rule misses 9 of 16 cases. The line-by-line rule gets all 16 right on this public exercise. [Read the benchmark limits](BENCHMARK.md) or [score your own agent's answers](STORE.md).
 
 ## Did the buyer agree to this cart?
 
@@ -33,7 +33,7 @@ Use `cartparity --preflight first.json current.json` for fresh snapshots. The sa
 
 [Read the coupon field note](https://autominhlinh.github.io/cartparity/discount.html) · [Agent Skill](skills/cartparity-checkout/SKILL.md) · [MCP bundle](https://github.com/autominhlinh/cartparity/releases/download/v0.5.0/cartparity-0.5.0.mcpb)
 
-The checkout skill includes its own two fixtures and a local comparison script. It works with Node 22+ and needs no server. The MCP bundle provides a read-only tool for clients that support Node-based bundles. Inspect the [manifest](manifest.json) before use.
+The checkout skill includes its own two fixtures and a local comparison script. It works with Node 22+ and needs no server. The MCP bundle offers three read-only tools for comparing quotes, checking changes and practicing checkout. Inspect the [manifest](manifest.json) before use.
 
 ## Use it offline
 
@@ -63,7 +63,7 @@ No verdict approves an order. Two sources can agree and both be wrong.
 
 ## Integrate with a test or an agent
 
-Run `npm pack --ignore-scripts` locally and install the resulting tarball into your test project. The package includes TypeScript declarations. The same functions are available directly from `core.mjs` and `playwright.mjs` in this checkout.
+Use the npm package above, or run `npm pack --ignore-scripts` in this checkout to test local changes. The package includes TypeScript declarations. The same functions are available directly from `core.mjs` and `playwright.mjs` in this checkout.
 
 ```ts
 import {compare, parseQuote, type Result} from 'cartparity';
@@ -98,4 +98,4 @@ For the browser checks, install the Python Playwright package in an isolated env
 
 This is an offline comparator of declared amounts. The classic and blocks cart helpers read a test page and a supplied Store API snapshot. It cannot confirm product identity, calculate tax liability or process a payment. WooCommerce and UCP support covers the [specific stripped formats](FORMAT.md). Per-product price allocation, full protocol validation, live foreign exchange and tax rounding policies remain out of scope.
 
-[Report a reproducible case](REPORT.md) · [MIT license](LICENSE.txt)
+[Report a reproducible case](REPORT.md) · [Contribute](CONTRIBUTING.md) · [Release process](PUBLISHING.md) · [MIT license](LICENSE.txt)
