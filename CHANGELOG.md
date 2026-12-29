@@ -1,3 +1,9 @@
+# 0.7.0
+
+- Compare quantities per product and variant. Check coupon allocations, fee and tax components and explicit free delivery.
+- Read multi-line Woo carts and marked theme fields in six locale and currency combinations. See [coverage and limits](COMPATIBILITY.md).
+- Try three new handoff cases, [four offline agent exercises](AGENT-KIT.md) and a reproducible comparison against a focused Playwright check.
+
 # 0.6.0
 
 - [Follow a cart handoff](HANDOFF.md) from a shopping agent to the store and the buyer’s view. Try twelve examples in the offline lab.

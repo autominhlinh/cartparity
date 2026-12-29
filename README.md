@@ -1,6 +1,8 @@
 # CartParity
 
-**[Did the right cart arrive?](https://autominhlinh.github.io/cartparity/handoff.html)** Two blue cups cost $22. Two red cups cost $22 too. Follow the handoff from a shopping agent to the store and the buyer’s screen. [Run the three-way check](HANDOFF.md) from this checkout. Run `cartparity handoff handoff.json` on the saved example with version 0.6.0.
+**[Which cup changed?](https://autominhlinh.github.io/cartparity/handoff.html)** Two blue cups and one red become one blue and two red. The total stays at $34. Check the requested basket against the store response and the page the buyer actually sees.
+
+[Try the agent kit](AGENT-KIT.md) · [Map a WooCommerce cart or custom theme](COMPATIBILITY.md) · [Compare with Playwright](BENCHMARK.md#one-cart-two-browser-checks)
 
 A store and a shopping agent both quote **$13**. One has a $5 service fee and a $5 discount. Checking the total alone misses both.
 
@@ -13,7 +15,7 @@ A store and a shopping agent both quote **$13**. One has a $5 service fee and a 
 To try the scripted examples in an empty project, use Node.js 22 or later.
 
 ```sh
-npm install cartparity@0.6.0
+npm install cartparity@0.7.0
 npx --offline cartparity lab benchmark
 ```
 
@@ -27,13 +29,13 @@ Switch the cup from blue to red. The total stays at $27. CartParity flags the su
 
 Use `cartparity --preflight first.json current.json` for fresh snapshots. The same check runs in the GitHub Action and the read-only MCP tool `check_checkout_changes`. No result authorizes payment.
 
-## Test a checkout in 0.6.0
+## Test a checkout in 0.7.0
 
 [Read a WooCommerce cart, call the MCP server or add a CI check](INTEGRATIONS.md). The classic cart trial covers a guest basket before and after a coupon. An independent storefront integration is still needed to validate other configurations.
 
-[Download the release](https://github.com/autominhlinh/cartparity/releases/tag/v0.6.0) or use the browser. The local server and CLI require Node 22 or later. No global configuration is needed.
+[Download the release](https://github.com/autominhlinh/cartparity/releases/tag/v0.7.0) or use the browser. The local server and CLI require Node 22 or later. No global configuration is needed.
 
-[Read the coupon field note](https://autominhlinh.github.io/cartparity/discount.html) · [Agent Skill](skills/cartparity-checkout/SKILL.md) · [MCP bundle](https://github.com/autominhlinh/cartparity/releases/download/v0.6.0/cartparity-0.6.0.mcpb)
+[Read the coupon field note](https://autominhlinh.github.io/cartparity/discount.html) · [Agent Skill](skills/cartparity-checkout/SKILL.md) · [MCP bundle](https://github.com/autominhlinh/cartparity/releases/download/v0.7.0/cartparity-0.7.0.mcpb)
 
 The checkout skill includes its own two fixtures and a local comparison script. It works with Node 22+ and needs no server. The MCP bundle offers four read-only tools for comparing quotes, checking changes, practicing checkout and verifying a cart handoff. Inspect the [manifest](manifest.json) before use.
 

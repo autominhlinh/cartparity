@@ -26,7 +26,9 @@ const integer = n => Number.isSafeInteger(n) && n >= 0 && n <= 1e12;
 function checkpoint(point, now, previous, stage) {
   const empty = point?.state === 'empty' && stage === 'view';
   requireEvidence(empty || point?.state === 'ready', 'unsettled');
-  keys(point, 'state capturedAt expiresAt basis context' + (empty ? '' : ' lines values currency'));
+  const detailed = !empty && Object.hasOwn(point,'breakdown');
+  keys(point, 'state capturedAt expiresAt basis context' + (empty ? '' : ' lines values currency') +
+    (detailed ? ' breakdown' : ''));
   const {capturedAt, expiresAt, context} = point;
   requireEvidence(integer(now) && now > 0 && integer(capturedAt) && integer(expiresAt) &&
     capturedAt >= previous && capturedAt <= now && now - capturedAt <= 300 &&
@@ -37,15 +39,40 @@ function checkpoint(point, now, previous, stage) {
     return;
   }
   requireEvidence(Array.isArray(point.lines) && point.lines.length <= 100, 'lines');
-  const lines = point.lines.map(line => {
+  const seen = new Set();
+  const lines = point.lines.map((line,index) => {
     keys(line, 'sku variant quantity unit');
     requireEvidence(alias(line.sku) && alias(line.variant) && integer(line.unit), 'lines');
-    return {sku:line.sku, quantity:line.quantity};
+    const pair = line.sku + '/' + line.variant;
+    requireEvidence(!seen.has(pair), 'lines');
+    seen.add(pair);
+    // The quote validator expects a unique key per row. Identities are checked above.
+    return {sku:'row'+index, quantity:line.quantity};
   });
   const checked = inspect({format:'quote', context, lines, currency:point.currency, values:point.values});
   requireEvidence(checked.ok, 'quote');
   const sum = point.lines.reduce((s,l) => s + l.quantity * l.unit, 0);
   requireEvidence(integer(sum) && sum === point.values.items, 'subtotal');
+  if (detailed) {
+    keys(point.breakdown,'coupons fees taxes');
+    for (const [group,field] of Object.entries(groups)) {
+      const rows = point.breakdown[group];
+      requireEvidence(Array.isArray(rows) && rows.length <= 100, 'breakdown');
+      const codes = new Set();
+      let total = 0;
+      for (const row of rows) {
+        keys(row,'code amount');
+        requireEvidence(alias(row.code) && !codes.has(row.code) && integer(row.amount),'breakdown');
+        codes.add(row.code);
+        total += row.amount;
+      }
+      requireEvidence(point.values[field] === total, 'breakdown');
+    }
+  }
+}
+const groups = {coupons:'discount', fees:'fee', taxes:'tax'};
+function keyed(rows, key, value) {
+  return JSON.stringify(rows.map(row => [key(row),value(row)]).sort(([a],[b]) => a<b ? -1 : a>b ? 1 : 0));
 }
 
 function compareStep(first, next, stage) {
@@ -55,11 +82,19 @@ function compareStep(first, next, stage) {
   }
   if (next.state === 'empty') return result('DIFF', stage, ['empty']);
   const changed = [];
-  const bySku = p => new Map(p.lines.map(line => [line.sku,line]));
-  const a = bySku(first), b = bySku(next);
-  if (a.size !== b.size || [...a.keys()].some(k => !b.has(k))) changed.push('basket');
-  for (const field of ['variant','quantity','unit']) {
-    if ([...a].some(([k,v]) => b.has(k) && b.get(k)[field] !== v[field])) changed.push(field);
+  if (!!first.breakdown !== !!next.breakdown) return review(stage,'breakdown');
+  const products = p => JSON.stringify(p.lines.map(row => row.sku).sort());
+  const identity = row => row.sku + '/' + row.variant;
+  if (products(first) !== products(next)) changed.push('basket');
+  else if (keyed(first.lines,identity,()=>0) !== keyed(next.lines,identity,()=>0)) changed.push('variant');
+  const prior = new Map(first.lines.map(row => [identity(row),row]));
+  for (const field of ['quantity','unit']) {
+    if (next.lines.some(row => prior.has(identity(row)) && prior.get(identity(row))[field] !== row[field]))
+      changed.push(field);
+  }
+  if (first.breakdown) for (const group of Object.keys(groups)) {
+    const signature = p => keyed(p.breakdown[group],row=>row.code,row=>row.amount);
+    if (signature(first) !== signature(next)) changed.push(group);
   }
   for (const field of ['delivery','promotion']) {
     if (first.context[field] !== next.context[field]) changed.push(field);
@@ -85,7 +120,7 @@ export function checkHandoff(input, now = Math.floor(Date.now()/1000)) {
     checkpoint(input.view, now, input.store.capturedAt, stage);
     return compareStep(input.store, input.view, stage) || result('MATCH','view',[]);
   } catch (err) {
-    const reason = ['shape','unsettled','freshness','basis','lines','quote','subtotal'].includes(err?.message)
+    const reason = ['shape','unsettled','freshness','basis','lines','quote','subtotal','breakdown'].includes(err?.message)
       ? err.message : 'input';
     return review(stage, reason);
   }
@@ -130,7 +165,21 @@ export function wooHandoff(cart, policy) {
         values[field] = 0;
       }
     }
-    if (values.discount) {
+    let breakdown;
+    if (Object.hasOwn(policy,'coupons')) {
+      // A codebook maps raw store codes to local aliases. Never return unmapped codes.
+      requireEvidence(coupon === undefined && Array.isArray(policy.coupons));
+      const applied = cart.discounts === undefined ? [] : cart.discounts.applied;
+      requireEvidence(Array.isArray(applied) && applied.length <= 100);
+      const coupons = applied.map(row => {
+        const matches = policy.coupons.filter(m => typeof m.raw === 'string' && m.raw && m.raw === row.code);
+        requireEvidence(matches.length === 1);
+        return {code:matches[0].code,amount:row.amount};
+      });
+      // UCP exposes aggregate fee and tax totals. Never infer itemized allocations.
+      const aggregate = field => values[field] ? [{code:'aggregate',amount:values[field]}] : [];
+      breakdown = {coupons,fees:aggregate('fee'),taxes:aggregate('tax')};
+    } else if (values.discount) {
       const applied = cart.discounts?.applied;
       requireEvidence(typeof coupon === 'string' && coupon.length && Array.isArray(applied) &&
         applied.length === 1 && applied[0].code === coupon && applied[0].amount === values.discount);
@@ -139,6 +188,7 @@ export function wooHandoff(cart, policy) {
     requireEvidence(Number.isFinite(ends) && integer(expiresAt));
     const point = {state:'ready',basis:'estimate',capturedAt,expiresAt:Math.min(expiresAt,Math.floor(ends/1000)),
       context, lines, currency:cart.currency, values};
+    if (breakdown) point.breakdown = breakdown;
     checkpoint(point,capturedAt,1,'store');
     return point;
   } catch { return {state:'unavailable'}; }

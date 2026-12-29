@@ -22,7 +22,7 @@ summary{cursor:pointer;font-weight:650}pre{background:#fff;padding:18px;overflow
 <body><header><a href="./index.html"><svg width="28" height="30" viewBox="0 0 34 36" aria-hidden="true"><path d="M1 6 12 1l9 4 11-4v28l-11 5-9-4-11 4Z" fill="#5741ce"/><path d="m8 14 9-3 8 3m-17 8 9-3 8 3" fill="none" stroke="white" stroke-width="3.3"/></svg>CartParity</a><small>Handoff lab · Offline</small></header>
 <main>
 <h1>Did the right cart arrive?</h1>
-<p>You asked for two blue cups. Follow the order from the shopping agent to the store and the buyer’s screen. Can you spot where it changed?</p>
+<p>Follow a basket from the shopping agent to the store and the buyer’s screen. Check the colors, quantities and discounts before you look at the total.</p>
 <div class="toolbar"><label><b>Try a case</b><select id="choice"></select></label><div class="actions"><button id="save">Save example JSON</button><button id="next" class="primary">Next case →</button></div></div>
 <div id="receipts"></div>
 <div class="answer" role="status" id="answer"></div>
@@ -34,7 +34,33 @@ summary{cursor:pointer;font-weight:650}pre{background:#fff;padding:18px;overflow
 const byId=id=>document.getElementById(id);
 const choice=byId('choice');
 for (const [id,title] of scenarios) choice.add(new Option(title,id));
-choice.value='variant';
+scenarios.unshift(
+  ['mixed','Same price, wrong mix','The buyer gets one blue cup and two red ones. The total is still $34.'],
+  ['split','Two coupons','The store moved $1 between the coupons. The discount still adds up to $6.'],
+  ['partial','Missing coupon detail','The buyer sees $6 off, but there is no evidence of which coupons applied.']
+);
+for(const [id,title] of scenarios.slice(0,3).reverse()) choice.add(new Option(title,id),0);
+choice.value='mixed';
+function receiptExample(id) {
+  if (!['mixed','split','partial'].includes(id)) return sampleHandoff(id);
+  const data=sampleHandoff('same');
+  for (const [step,point] of Object.entries(data)) {
+    point.lines.push({sku:'cup',variant:'red',quantity:1,unit:1200});
+    point.values.items=3600;
+    point.values.total=3400;
+    if(id==='mixed') {
+      if(step==='view') point.lines.forEach(line=>{line.quantity=3-line.quantity;});
+    } else {
+      point.values.discount=600;
+      point.values.total=3300;
+      if(id==='partial' && step==='view') continue;
+      const moved=id==='split' && step!=='agent';
+      point.breakdown={coupons:[{code:'welcome',amount:moved?300:400},{code:'loyal',amount:moved?300:200}],
+        taxes:[],fees:[]};
+    }
+  }
+  return data;
+}
 const money=v=>v===undefined?'Missing':'$'+(v/100).toFixed(2);
 function mug(variant){
  const color=variant==='red'?'#cf4935':'#4166b2';
@@ -43,16 +69,17 @@ function mug(variant){
 let bundle;
 function render(){
  const id=choice.value;
- bundle=sampleHandoff(id);
+ bundle=receiptExample(id);
  const r=checkHandoff(bundle);
  const cards=['agent','store','view'].map((stage,i)=>{
   const x=bundle[stage],focus=r.stage===stage&&r.verdict!=='MATCH';
   const hi=k=>focus&&r.fields.includes(k)?'changed':'';
   let body='<p>'+(x.state==='empty'?'Your cart is empty.':'Loading the cart…')+'</p>';
   if(x.lines){
-   const line=x.lines[0];
    const row=(k,label,value)=>'<div class="row '+hi(k)+(k==='total'?' sum':'')+'"><dt>'+label+'</dt><dd>'+value+'</dd></div>';
-   body='<div class="product '+hi('variant')+'">'+mug(line.variant)+'<div><strong>Studio Cup</strong>'+line.quantity+' × '+line.variant+' · '+money(line.unit)+'</div></div><dl>'+
+   body=x.lines.map(line=>'<div class="product '+(hi('variant')||hi('quantity'))+'">'+mug(line.variant)+'<div><strong>Studio Cup</strong>'+line.quantity+' × '+line.variant+' · '+money(line.unit)+'</div></div>').join('')+'<dl>'+
+   (x.breakdown?x.breakdown.coupons.map(c=>row('coupons',c.code,'−'+money(c.amount))).join(''):
+     id==='partial'?row('breakdown','Coupon detail','Missing'):'')+
    row('delivery','Delivery',x.context.delivery)+row('market','Market',x.context.market)+
    amounts.map((k,j)=>row(k,['Items','Shipping','Fee','Discount','Tax',x.basis==='estimate'?'Estimate':'Total'][j],(k==='discount'&&x.values[k]?'−':'')+money(x.values[k]))).join('')+'</dl>';
    if(x.expiresAt<=Date.now()/1000)body+='<b class="changed">Offer expired</b>';

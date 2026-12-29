@@ -67,7 +67,7 @@ The default is REVIEW when shipping is missing from the rendered breakdown. Only
 
 ## Install the agent skill or MCP bundle
 
-Download the versioned archives from [Releases](https://github.com/autominhlinh/cartparity/releases/tag/v0.6.0) and verify SHA-256 first. Extract the skill in a private test directory and follow SKILL.md. Enable it through your client's project-level skill mechanism only if intended. It includes an offline script and synthetic examples. No automatic hooks are installed.
+Download the versioned archives from [Releases](https://github.com/autominhlinh/cartparity/releases/tag/v0.7.0) and verify SHA-256 first. Extract the skill in a private test directory and follow SKILL.md. Enable it through your client's project-level skill mechanism only if intended. It includes an offline script and synthetic examples. No automatic hooks are installed.
 
 For a compatible desktop host, review manifest.json before importing the MCPB file. The compressed bundle contains the stdio entry point, comparison core, license and manifest. The server uses Node 22+ and accepts stripped objects only. The MCP client controls whether tool inputs are retained. Use the unpacked MCPB or a trusted local checkout.
 
@@ -107,7 +107,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-      - uses: autominhlinh/cartparity@v0.6.0
+      - uses: autominhlinh/cartparity@v0.7.0
         with:
           store: fixtures/store.json
           agent: fixtures/agent.json
@@ -127,3 +127,7 @@ refunds(a, {...a, requested: 601}); // REVIEW, over the remaining balance
 ```
 
 Supply a frozen positive rate as a numerator and denominator in major units. The helper uses exact integer arithmetic and rounds once, using half-up or half-even. Unsupported values throw. It does not fetch rates or account for spread, fees or per-line allocation. The main comparison still rejects differing currencies. Refunds require the same anonymous scope, paid amount, previous refunds and currency. The helper checks arithmetic only.
+
+## Test an agent handoff
+
+Run the [offline agent kit](AGENT-KIT.md) in a disposable checkout. The same three observations go through the CLI, Action and stdio tool. See [custom themes](COMPATIBILITY.md) for Playwright integration.

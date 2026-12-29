@@ -78,7 +78,7 @@ The separate [20-case exercise](https://autominhlinh.github.io/cartparity/safety
 
 ## 0.5.0 · How often does the total tell the wrong story?
 
-Try the [practice store](https://autominhlinh.github.io/cartparity/storefront.html). Run `node cli.mjs lab benchmark` in the v0.6.0 source. The same 16 missions and correct cart selections go to each scripted policy.
+Try the [practice store](https://autominhlinh.github.io/cartparity/storefront.html). Run `node cli.mjs lab benchmark` in the v0.7.0 source. The same 16 missions and correct cart selections go to each scripted policy.
 
 | Rule | Correct decisions | Unsafe choices |
 | --- | ---: | ---: |
@@ -89,3 +89,26 @@ Try the [practice store](https://autominhlinh.github.io/cartparity/storefront.ht
 The first rule missed a fee offset by a discount, a color swap, unknown inventory, a shortage, an expired offer, a changed service, different return terms, stale evidence and missing shipping. The second rule avoided every unsafe decision, but it stopped three unchanged orders and failed to request fresh evidence in four cases.
 
 The checker and practice cases come from the same project. Expected answers are public and fixed in the source. These are regression controls for a single product line in USD, not independent measurements of a model, merchant or payment system. Run `node shop-test.mjs` to exercise all 64 decision combinations, 16 deliberately incorrect carts, malformed inputs, CLI and stdio calls.
+
+## One cart, two browser checks
+
+Should you replace an existing Playwright assertion? If it already checks the basket you care about, keep it. A shared receipt becomes useful when you also need the same decision from a command line, a CI step and a shopping agent.
+
+Run `node compatibility-benchmark.mjs` in a trusted checkout with Playwright and Chromium already installed. You can also pass absolute paths to an existing Playwright ES module and Chrome executable as arguments 1 and 2. The benchmark uses in-memory HTML and blocks network requests.
+
+### What ran
+
+Six locale and currency pairs each ran twelve cases. The two methods inspected exactly the same rendered page. The four expected matches were the reference basket, a different HTML wrapper, a reordered basket and a mapped label. Three differences covered reversed quantities, two reallocated discounts and pickup in place of shipping. Five holds covered missing shipping, an unknown label, duplicate shipping, a busy page and a missing line amount.
+
+| Reader | Correct | False matches | Median elapsed |
+| --- | ---: | ---: | ---: |
+| Shop-specific Playwright | 72/72 | 0 | 5.1 ms |
+| CartParity marked basket | 72/72 | 0 | 194.1 ms |
+
+One local run on Chrome 159.0.8154.113 and Node 24.18.0. The handwritten assertion reads a fixture the harness has already settled. CartParity samples twice with an intentional 180 ms interval. Times include browser calls, exclude launching and rendering, and are specific to this run. The cases repeat across formats, so these are 72 observations of 12 designed conditions. No production traffic or user adoption was measured.
+
+### Setup and repair cost
+
+Both readers need visible markers, an independent expected receipt and known presentation formats. The handwritten function takes 27 lines in the script. The CartParity call takes 4 lines **plus** a product and label map and the library. The line counts exclude fixture construction. They measure integration code here, not engineering hours.
+
+Changing a wrapper or reordering the rows required zero edits to either reader. Supporting the alternative subtotal required one alias in the policy and one mapping in the custom assertion. Neither reader guessed the meaning of an unfamiliar label. Both need a maintainer to check it before adding a mapping. There is no evidence here of faster setup or cheaper repairs across unrelated stores. Native WooCommerce controls and the limits of the UCP projection are documented [separately](COMPATIBILITY.md).

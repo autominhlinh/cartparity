@@ -1,6 +1,6 @@
 {
   "name": "cartparity",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "type": "module",
   "license": "MIT",
   "description": "Compare anonymized checkout quotes offline",
@@ -42,10 +42,14 @@
       "default": "./handoff.mjs"
     },
     "./handoff-browser": "./handoff-browser.mjs",
-    "./handoff-demo": "./handoff-demo.mjs"
+    "./handoff-demo": "./handoff-demo.mjs",
+    "./compatibility": {
+      "types": "./compatibility.d.mts",
+      "default": "./compatibility.mjs"
+    }
   },
   "scripts": {
-    "test": "node test.mjs && node verify.mjs && node blocks-test.mjs && node safety-test.mjs && node shop-test.mjs && node handoff-test.mjs",
+    "test": "node test.mjs && node verify.mjs && node blocks-test.mjs && node safety-test.mjs && node shop-test.mjs && node handoff-test.mjs && node compatibility-test.mjs",
     "build": "node build.mjs"
   },
   "files": [
@@ -73,7 +77,9 @@
     "shop.js",
     "shop.css",
     "HANDOFF.md",
-    "handoff-page.html"
+    "handoff-page.html",
+    "AGENT-KIT.md",
+    "COMPATIBILITY.md"
   ],
   "repository": {
     "type": "git",

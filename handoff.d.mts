@@ -8,6 +8,7 @@ export type Evidence = {
 export type Cart = Evidence & {
   state: 'ready'; currency: string;
   lines: {sku: string; variant: string; quantity: number; unit: number}[];
+  breakdown?: Record<'coupons'|'taxes'|'fees', {code:string;amount:number}[]>;
   values: Record<'items'|'shipping'|'fee'|'discount'|'tax'|'total', number>;
 };
 export type Unavailable = {state: 'unavailable' | 'pending'};
@@ -24,5 +25,5 @@ export function handoffMarkdown(input:unknown,now?:number):string;
 export function wooHandoff(cart:unknown,policy:{
   context:Context;capturedAt:number;expiresAt:number;
   products:{id:string;sku:string;variant:string}[];
-  zeroOmissions:('shipping'|'fee'|'discount')[];coupon:string|null;
-}):Cart|Unavailable;
+  zeroOmissions:('shipping'|'fee'|'discount')[];
+} & ({coupon:string|null} | {coupons:{raw:string;code:string}[]})):Cart|Unavailable;

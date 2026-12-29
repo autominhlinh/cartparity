@@ -6,7 +6,7 @@ An agent selected two blue cups. A fresh browser opens two red ones at the same 
 
 ## Try it with Node 22 or newer
 
-Use the v0.6.0 source for the following examples. With the installed package, use `cartparity handoff handoff.json`. No dependencies are needed for the comparison.
+Use the v0.7.0 source for the following examples. With the installed package, use `cartparity handoff handoff.json`. No dependencies are needed for the comparison.
 
 ```sh
 node handoff-test.mjs
@@ -44,8 +44,10 @@ See [the executable example](handoff-demo.mjs) and [the type definitions](handof
 | basis | `estimate` or `final`. Never compare one with the other. |
 | context | The [quote context](FORMAT.md) including market, buyer tier, delivery, promotion, window, policy, tax mode and expected currency. Use synthetic aliases. |
 | currency | A supported currency matching the context. |
-| lines | One to 100 distinct product aliases with `sku`, `variant`, positive integer `quantity` and pre-discount `unit` in minor units. Line order is irrelevant. Use distinct stable aliases when multiple variants coexist. |
+| lines | One to 100 distinct product and variant pairs with `sku`, `variant`, positive integer `quantity` and pre-discount `unit` in minor units. Line order is irrelevant. Variants of the same product can share a sku. |
 | values | Non-negative integer `items`, `shipping`, `fee`, `discount`, `tax` and `total`. Line extensions must equal items. The [quote arithmetic](FORMAT.md) must balance. |
+
+For component-level comparisons include a [breakdown](COMPATIBILITY.md) in all three observations. Omit it from empty views.
 
 Only the view may be explicitly empty. Use state `empty`, basis, context and both timestamps, omitting lines, values and currency. Require positive evidence of an empty basket. A missing element or timeout is insufficient.
 
@@ -81,11 +83,11 @@ const settings = {
     { id:'13', sku:'cup', variant:'red', name:'Studio Cup', option:'Red' }
   ],
   service:'Ground', coupon:'trial5', singleRate:true,
-  noTax:true, noFees:true, zeroOmissions:['fee']
+  noTax:true, noFees:true, requireUnitPrices:true, zeroOmissions:['fee']
 };
 ```
 
-The browser reader deliberately supports a single visible line, one variation attribute, English USD labels, one shipping service, one coupon, tax disabled and no fees. It samples the page twice. This cannot prove the end of all asynchronous work. Wait for the store's own readiness signal before calling it. Browser observations use the supplied store context and expiry. Those facts are assumptions to verify separately. The UCP cart does not establish the selected delivery method from an amount alone. Only declare zero omissions when independently confirmed. Use a separate projection for multiple rates, taxes, fees, localized labels or custom themes. Never relax the evidence checks to accommodate an unknown layout.
+The native browser reader supports multiple visible rows with independently checked unit and extended prices, one variation attribute per row, English USD labels, one shipping service, one coupon, tax disabled and no fees. It samples the page twice. This cannot prove the end of all asynchronous work. Wait for the store's own readiness signal before calling it. Browser observations use the supplied store context and expiry. Those facts are assumptions to verify separately. The UCP cart does not establish the selected delivery method from an amount alone. Only declare zero omissions when independently confirmed. Without requireUnitPrices the single-line reader may derive a missing unit from the subtotal. For localized labels, stacked coupons and custom themes, use the [marked theme reader](COMPATIBILITY.md). Multiple simultaneous shipping rates remain unsupported. Never relax the evidence checks to accommodate an unknown layout.
 
 ## Automate without sending raw carts
 
