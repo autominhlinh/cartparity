@@ -2,11 +2,14 @@ name: CartParity quote check
 description: Compare two stripped checkout fixtures without logging amounts
 inputs:
   store:
-    required: true
+    required: false
     description: Relative path to the store fixture
   agent:
-    required: true
+    required: false
     description: Relative path to the agent fixture
+  handoff:
+    required: false
+    description: Relative path to a stripped three-stage bundle. Use instead of store and agent.
 outputs:
   verdict:
     description: MATCH, DIFF or REVIEW

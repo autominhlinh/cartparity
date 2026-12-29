@@ -191,6 +191,8 @@ def check_source(folder, tag, checks, bundle):
     require(json.loads((folder / "server.json").read_text()) == metadata(tag, checks), "Wrong MCP metadata")
     with zipfile.ZipFile(bundle) as z:
         allowed = {"adapters.mjs", "core.mjs", "LICENSE.txt", "manifest.json", "mcp.mjs", "safety.mjs", "shop.mjs"}
+        if tuple(map(int, version.split("."))) >= (0, 6, 0):
+            allowed.add("handoff.mjs")
         require(set(z.namelist()) == allowed and len(z.namelist()) == len(allowed), "Wrong MCPB members")
         for name in allowed:
             require(z.read(name) == (ROOT / name).read_bytes(), "Unexpected MCPB source")

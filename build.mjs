@@ -18,3 +18,8 @@ const shopCode=['core.mjs','adapters.mjs','safety.mjs','shop.mjs','shop.js']
  .map(f=>read(f).replace(/^import .*?;|^export \{.*?;$/gm,'').replace(/^export /gm,'')).join('\n');
 const shopHtml=read('shop.html').replace('/*STYLE*/',()=>read('shop.css')).replace('/*SHOP*/',()=>shopCode);
 writeFileSync(new URL('storefront.html',dir),shopHtml);
+
+// The handoff exercise is self-contained and works from a local file.
+const handoffCode=['core.mjs','handoff.mjs','handoff-demo.mjs']
+ .map(f=>read(f).replace(/^import .*?;/gm,'').replace(/^export /gm,'')).join('\n');
+writeFileSync(new URL('handoff.html',dir),read('handoff-page.html').replace('/*HANDOFF*/',()=>handoffCode));

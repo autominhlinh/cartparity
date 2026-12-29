@@ -41,3 +41,7 @@ For fresh safety snapshots, use scripts/check.mjs with --preflight followed by t
 ## Practice without a store account
 
 Run `node scripts/check.mjs lab catalog` to read the synthetic requests. Pass a practice JSON file with `node scripts/check.mjs lab request.json` or use the read-only practice_checkout MCP tool. See the [store guide](https://github.com/autominhlinh/cartparity/blob/v0.5.0/STORE.md). Keep first attempts and record unsafe choices separately. Only synthetic catalog entries belong in the lab. Never treat a benchmark score as permission to pay.
+
+## Verify a cart handoff
+
+Use the [handoff guide](https://github.com/autominhlinh/cartparity/blob/main/HANDOFF.md) with this source revision. Compare the promised selection, the store response and an independently observed settled buyer basket. Run `node scripts/check.mjs handoff handoff.json` with a stripped local file or call `check_cart_handoff` in an approved isolated server. Inspect the stage and changed fields. Stop on DIFF, REVIEW, missing evidence or errors. Request buyer confirmation on MATCH. A successful HTTP response cannot establish that the buyer received the promised basket. Never send a session URL, raw response, customer identity, cookie or payment data to a model.

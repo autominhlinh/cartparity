@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import {checkHandoff} from './handoff.mjs';
 import {labRequest} from './shop.mjs';
 import {preflight} from './safety.mjs';
 import {compare,parseQuote} from './core.mjs';
@@ -22,6 +23,10 @@ const labTool={name:'practice_checkout',title:'Practice in an offline shop',
  required:['sku','variant','quantity','delivery','coupon'],additionalProperties:false},
  decision:{enum:['confirm','requote','refresh','pay']},attempts:{type:'array',items:{type:'object'},minItems:1,maxItems:16}},
  required:['op'],additionalProperties:false}};
+const handoffTool={name:'check_cart_handoff',title:'Check the buyer cart',
+ description:'Compare a promised cart, a store snapshot and the settled buyer view. Only stripped records. Never send session links or payment information.',
+ inputSchema:{type:'object',properties:{agent:{type:'object'},store:{type:'object'},view:{type:'object'}},
+ required:['agent','store','view'],additionalProperties:false},annotations:{...tool.annotations,idempotentHint:false}};
 let state='new';
 function reply(id,result){process.stdout.write(JSON.stringify({jsonrpc:'2.0',id,result})+'\n')}
 function error(id,code,message){process.stdout.write(JSON.stringify({jsonrpc:'2.0',id,error:{code,message}})+'\n')}
@@ -39,12 +44,16 @@ function handle(line){
   if(method==='initialize'&&state==='new'){
     if(typeof params?.protocolVersion!=='string')return error(id,-32602,'Protocol version required');
     state='starting';
-    return reply(id,{protocolVersion:version,capabilities:{tools:{listChanged:false}},serverInfo:{name:'cartparity',version:'0.5.0'}});
+    return reply(id,{protocolVersion:version,capabilities:{tools:{listChanged:false}},serverInfo:{name:'cartparity',version:'0.6.0'}});
   }
   if(state!=='ready')return error(id,-32002,'Initialize first');
-  if(method==='tools/list')return reply(id,{tools:[tool,gate,labTool]});
+  if(method==='tools/list')return reply(id,{tools:[tool,gate,labTool,handoffTool]});
   if(method!=='tools/call')return error(id,-32601,'Unknown method');
   const args=params?.arguments;
+  if(params?.name===handoffTool.name){
+    const r=checkHandoff(args);
+    return reply(id,{structuredContent:r,content:[{type:'text',text:JSON.stringify(r)}],isError:false});
+  }
   if(params?.name===labTool.name){
     const r=labRequest(args);
     return reply(id,{structuredContent:r,content:[{type:'text',text:JSON.stringify(r)}],isError:!!r.error});

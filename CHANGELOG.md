@@ -1,3 +1,9 @@
+# 0.6.0 · Unreleased
+
+- [Follow a cart handoff](HANDOFF.md) from a shopping agent to the store and the buyer’s view. Try twelve examples in the offline lab.
+- Run the comparison from the CLI, JavaScript, the portable skill, the local Action or the read-only MCP tool. Results identify the first disagreement without displaying private values.
+- Test one-line WooCommerce carts with the limited UCP and Playwright helpers. Read the assumptions before using them.
+
 # 0.5.0
 
 - [Practice in the store](https://autominhlinh.github.io/cartparity/storefront.html). Build a cart for each of 16 requests, check the final quote and see which choices are unsafe.

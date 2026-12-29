@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>Did the cart survive the handoff? · CartParity</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f3ec;color:#1c332e;font:16px/1.5 "Segoe UI",system-ui,sans-serif}main,header,footer{width:min(1060px,92%);margin:auto}
+header,footer,.toolbar,.row,.answer,.actions,.product{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{padding:20px 0;border-bottom:1px solid #c3ccbf}a{color:#145546;text-underline-offset:4px}header a{display:flex;align-items:center;gap:10px;font-weight:750;font-size:21px;text-decoration:none;letter-spacing:-.6px}
+small,.index,dt,select,button,pre{font:600 13px/1.4 Consolas,monospace}small,.index{letter-spacing:1.1px;text-transform:uppercase}h1{font:normal clamp(40px,5.1vw,69px)/1.04 Georgia,serif;letter-spacing:-.04em;margin:40px 0 15px}p{margin:0 0 18px;max-width:65ch}
+.toolbar,.actions,footer,.answer{flex-wrap:wrap}.toolbar{margin:26px 0 18px}select,button{border:1px solid #93a698;background:#fff;color:inherit;padding:12px;border-radius:6px;cursor:pointer;max-width:100%;font-size:14px}button:hover,select:hover{background:#eff7f3}
+label{display:flex;align-items:center;gap:12px;flex-wrap:wrap}button.primary{background:#164f40;color:white;border-color:#164f40}button.primary:hover{background:#0e392e}
+:focus-visible{outline:3px solid #5d43da;outline-offset:3px}
+#receipts{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}article{position:relative;background:white;padding:22px 24px 28px;border-top:4px solid #205747;box-shadow:0 2px 6px #102f2610;min-width:0}article:after{content:"";position:absolute;inset:auto 0 -6px;height:7px;background:linear-gradient(135deg,white 50%,transparent 51%) 0 0/14px 7px,linear-gradient(225deg,white 50%,transparent 51%) 0 0/14px 7px}
+.index{color:#547368}h2{margin:6px 0;font-size:21px;letter-spacing:-.6px}.product{justify-content:flex-start;gap:15px;border-top:1px dashed #b1c1b9;border-bottom:1px dashed #b1c1b9;margin:16px 0;padding:12px 0}.product svg{width:79px;height:67px}.product strong{display:block}.row{padding:2px 0}dl{margin:0}dt{font-weight:400;font-size:14px}dd{margin:0;font:15px/1.6 Consolas,monospace}.sum{margin-top:9px;padding-top:12px;border-top:1px dashed #b1c1b9}.sum dt,.sum dd{font-weight:800;font-size:17px}
+.changed{color:#a13827;background:#fff0e9}.focus{border-color:#c74d32}.focus .index{color:#a13827}.answer{margin:28px 0 18px;padding:23px;background:#e0ede5;justify-content:flex-start;gap:20px}.answer.DIFF{background:#f5e3d7;color:#752b1a}.answer.REVIEW{background:#f8edc9;color:#644907}.answer strong{font:700 20px Consolas,monospace;letter-spacing:1px;border:2px solid currentColor;padding:6px 12px;transform:rotate(-3deg)}.answer div{flex:1;min-width:min(100%,280px)}.answer p{margin:3px 0 0}
+summary{cursor:pointer;font-weight:650}pre{background:#fff;padding:18px;overflow-wrap:anywhere;white-space:pre-wrap}footer{margin:30px auto;padding:18px 0;border-top:1px solid #c3ccbf;font-size:14px}
+@media(max-width:800px){#receipts{grid-template-columns:1fr}.product{margin:10px 0;padding:5px 0}h1{margin-top:26px}article{padding:16px 20px 22px}header small{font-size:10px}.toolbar{gap:16px}.actions{gap:8px}button{font-size:13px}header a{font-size:18px}.answer{padding:16px}select{min-width:0}}
+</style></head>
+<body><header><a href="./index.html"><svg width="28" height="30" viewBox="0 0 34 36" aria-hidden="true"><path d="M1 6 12 1l9 4 11-4v28l-11 5-9-4-11 4Z" fill="#5741ce"/><path d="m8 14 9-3 8 3m-17 8 9-3 8 3" fill="none" stroke="white" stroke-width="3.3"/></svg>CartParity</a><small>Handoff lab · Offline</small></header>
+<main>
+<h1>Did the right cart arrive?</h1>
+<p>You asked for two blue cups. Follow the order from the shopping agent to the store and the buyer’s screen. Can you spot where it changed?</p>
+<div class="toolbar"><label><b>Try a case</b><select id="choice"></select></label><div class="actions"><button id="save">Save example JSON</button><button id="next" class="primary">Next case →</button></div></div>
+<div id="receipts"></div>
+<div class="answer" role="status" id="answer"></div>
+<details><summary>Inspect the agent decision</summary><pre id="json"></pre><button id="report">Save Markdown report</button></details>
+<noscript>Enable JavaScript to compare the three example carts.</noscript></main>
+<footer>Fictional orders only. No checkout or payment.<a href="https://github.com/autominhlinh/cartparity/blob/main/HANDOFF.md">Run this in your own tests ↗</a></footer>
+<script>
+/*HANDOFF*/
+const byId=id=>document.getElementById(id);
+const choice=byId('choice');
+for (const [id,title] of scenarios) choice.add(new Option(title,id));
+choice.value='variant';
+const money=v=>v===undefined?'Missing':'$'+(v/100).toFixed(2);
+function mug(variant){
+ const color=variant==='red'?'#cf4935':'#4166b2';
+ return '<svg viewBox="0 0 96 80" aria-hidden="true"><ellipse cx="45" cy="69" rx="37" ry="5" fill="#e6e4de"/><g fill="'+color+'"><path d="M62 22C96 11 98 57 63 56L63 47C85 47 85 24 63 31Z"/><path d="M11 17H71L66 56Q65 70 41 70T16 56Z"/></g><ellipse cx="41" cy="17" rx="30" ry="8" fill="#f9f2df" stroke="'+color+'" stroke-width="3"/><ellipse cx="41" cy="18" rx="24" ry="4.6" fill="'+color+'" opacity=".48"/><path d="M19 30L22 53Q23 59 29 60" fill="none" stroke="#fff" stroke-width="4" opacity=".38" stroke-linecap="round"/><path d="M13 34Q43 45 69 34M14 42Q43 53 68 42" fill="none" stroke="#fff7e7" stroke-width="2.8"/></svg>';
+}
+let bundle;
+function render(){
+ const id=choice.value;
+ bundle=sampleHandoff(id);
+ const r=checkHandoff(bundle);
+ const cards=['agent','store','view'].map((stage,i)=>{
+  const x=bundle[stage],focus=r.stage===stage&&r.verdict!=='MATCH';
+  const hi=k=>focus&&r.fields.includes(k)?'changed':'';
+  let body='<p>'+(x.state==='empty'?'Your cart is empty.':'Loading the cart…')+'</p>';
+  if(x.lines){
+   const line=x.lines[0];
+   const row=(k,label,value)=>'<div class="row '+hi(k)+(k==='total'?' sum':'')+'"><dt>'+label+'</dt><dd>'+value+'</dd></div>';
+   body='<div class="product '+hi('variant')+'">'+mug(line.variant)+'<div><strong>Studio Cup</strong>'+line.quantity+' × '+line.variant+' · '+money(line.unit)+'</div></div><dl>'+
+   row('delivery','Delivery',x.context.delivery)+row('market','Market',x.context.market)+
+   amounts.map((k,j)=>row(k,['Items','Shipping','Fee','Discount','Tax',x.basis==='estimate'?'Estimate':'Total'][j],(k==='discount'&&x.values[k]?'−':'')+money(x.values[k]))).join('')+'</dl>';
+   if(x.expiresAt<=Date.now()/1000)body+='<b class="changed">Offer expired</b>';
+  }
+  return '<article class="'+(focus?'focus':'')+'"><div class="index">0'+(i+1)+' / '+['Agent','Store','Buyer'][i]+'</div><h2>'+['What you asked for','What the API returned','What you see'][i]+'</h2>'+body+'</article>';
+ });
+ byId('receipts').innerHTML=cards.join('');
+ const a=byId('answer');a.className='answer '+r.verdict;
+ a.innerHTML='<strong>'+r.verdict+'</strong><div><b>'+scenarios.find(s=>s[0]===id)[2]+'</b><p>'+({MATCH:'Check the order yourself before confirming.',DIFF:'Stop and get a new quote.',REVIEW:'Refresh the evidence before deciding.'})[r.verdict]+'</p></div>';
+ byId('json').textContent=JSON.stringify(r,null,2);
+}
+function download(name,body){
+ const link=document.createElement('a');
+ link.href=URL.createObjectURL(new Blob([body],{type:'text/plain'}));link.download=name;link.click();
+ setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+}
+choice.onchange=render;
+byId('next').onclick=()=>{choice.selectedIndex=(choice.selectedIndex+1)%choice.length;render()};
+byId('save').onclick=()=>{render();download('handoff.json',JSON.stringify(bundle,null,2))};
+byId('report').onclick=()=>{render();download('decision.md',handoffMarkdown(bundle))};
+render();
+</script></body></html>

@@ -2,7 +2,7 @@
   "manifest_version": "0.3",
   "name": "cartparity",
   "display_name": "CartParity",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "Compare stripped checkout quotes and flag hidden fees, discounts and incomplete evidence.",
   "author": {
     "name": "CartParity contributors",
@@ -38,6 +38,10 @@
     {
       "name": "practice_checkout",
       "description": "Build a simulated cart, check the final quote and score decisions offline."
+    },
+    {
+      "name": "check_cart_handoff",
+      "description": "Compare a promised basket, store response and settled buyer view offline."
     }
   ],
   "compatibility": {

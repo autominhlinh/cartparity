@@ -1,5 +1,7 @@
 # CartParity
 
+**[Did the right cart arrive?](https://autominhlinh.github.io/cartparity/handoff.html)** Two blue cups cost $22. Two red cups cost $22 too. Follow the handoff from a shopping agent to the store and the buyer’s screen. [Run the three-way check](HANDOFF.md) from this checkout. The 0.6.0 preview is available from source. The published 0.5.0 package supports the earlier tools below.
+
 A store and a shopping agent both quote **$13**. One has a $5 service fee and a $5 discount. Checking the total alone misses both.
 
 **[Compare the two quotes](https://autominhlinh.github.io/cartparity/)** and choose **Hidden by a discount**. Open **Agent result** to see the two changed lines. Choose **Different delivery** to see why a higher total can be inconclusive.
