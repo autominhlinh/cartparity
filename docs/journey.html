@@ -1,0 +1,439 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Where did the coupon go? · CartParity</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#181934;--paper:#f5f4fc;--purple:#513bc1;--line:#dcdbea;--muted:#545570;--alert:#a63217}
+body{margin:0;color:var(--ink);background:var(--paper);font:16px/1.5 system-ui,sans-serif}
+main,nav{width:min(1024px,92%);margin:auto}
+header{background:#fff;border-bottom:1px solid var(--line)}
+nav,.line,footer,.head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+nav{padding:15px 0}
+nav a:first-child{color:var(--ink);font-weight:800;font-size:21px;letter-spacing:-1px;text-decoration:none}
+nav a:first-child span{color:var(--purple)}
+a{color:var(--purple);text-underline-offset:4px}
+h1,h2,p{margin:0}
+h1{font:normal clamp(2.15rem,5.5vw,4rem)/1.05 Georgia,serif;letter-spacing:-.045em;margin:36px 0 12px}
+main>p,footer,small{color:var(--muted)}
+.head{margin:32px 0 18px;flex-wrap:wrap}
+label,button,select{font:600 15px system-ui}
+button,select{color:var(--ink);cursor:pointer}
+select{background:#fff;border:1px solid #aaa9c1;border-radius:6px;padding:11px;max-width:100%;margin-left:8px}
+button{padding:12px 18px;color:#fff;background:var(--purple);border:1px solid var(--purple);border-radius:6px}
+button:hover{filter:brightness(.94)}
+:focus-visible{outline:3px solid #137478;outline-offset:3px}
+section{display:grid;grid-template-columns:1.12fr 1fr;background:white;border:1px solid var(--line);border-radius:12px;box-shadow:0 5px 18px #2420570a}
+article,aside{min-width:0;padding:clamp(18px,3.3vw,36px)}
+aside{border-left:1px dashed #b8b5cd;background:#fffef9;border-radius:0 12px 12px 0}
+h2{font-size:19px;letter-spacing:-.03em}
+#steps{margin:18px 0}
+#steps button{display:grid;width:100%;grid-template-columns:24px 1fr auto;align-items:center;text-align:left;gap:11px;color:var(--ink);padding:13px 12px;background:white;border-color:transparent}
+#steps button[aria-pressed=true]{border-color:var(--purple);background:#f1eeff}
+#steps em{font:normal 600 13px system-ui;display:block;margin-top:3px;color:var(--muted)}
+#steps button[data-state=DIFF] em,#decision[data-state=DIFF]{color:var(--alert)}
+#steps button[data-state=MATCH] em,#decision[data-state=MATCH]{color:#116952}
+#steps button[data-state=REVIEW] em,#decision[data-state=REVIEW]{color:#885100}
+#steps i{font:normal 600 13px/24px system-ui;text-align:center;background:#eae8f9;color:var(--purple);border-radius:50%}
+#steps b,.money{font:600 16px/1.6 ui-monospace,Consolas,monospace}
+#decision{font-size:13px;font-weight:800;letter-spacing:.09em}
+#summary{border-top:1px solid var(--line);padding-top:16px}
+table{width:100%;border-collapse:collapse;margin:18px 0;font-size:15px}
+th,td{padding:9px 0;text-align:right;font-variant-numeric:tabular-nums}
+th:first-child,td:first-child{text-align:left}
+th{font-size:13px;color:var(--muted);font-weight:600}
+thead,tr:last-child{border-bottom:1px dashed #c4bfae}
+tr:last-child td{border-top:1px solid #c4bfae;padding:13px 0;font-weight:750}
+.changed{color:var(--alert);font-weight:700}
+#detail{min-height:3em}
+aside small{display:block;margin-top:14px}
+footer{font-size:14px;flex-wrap:wrap;margin:25px 0 40px}
+@media(max-width:740px){
+ section{grid-template-columns:1fr}aside{border:0;border-top:1px dashed #b8b5cd;border-radius:0 0 12px 12px}
+ .head{margin:22px 0 14px}label,select{width:100%}select{margin:6px 0 0;font-size:16px}
+ h1{margin-top:24px}#steps button{padding:9px 6px}nav{font-size:14px}#steps{margin:12px 0}
+}
+</style></head>
+<body>
+<header><nav><a href="./index.html">Cart<span>Parity</span></a><a href="https://github.com/autominhlinh/cartparity/blob/main/JOURNEY.md">Run in Playwright ↗</a></nav></header>
+<main>
+<h1>Where did the coupon go?</h1>
+<p>A $30 cup qualifies for $3 off. Follow the price through checkout and see what a final total can hide.</p>
+<div class="head"><label>Try a case <select id="example"></select></label><button id="save">Save test JSON</button></div>
+<section>
+<article><div class="line"><h2>Checkout history</h2><span id="decision"></span></div>
+<div id="steps" aria-label="Compare a step with the accepted quote"></div>
+<p id="summary" aria-live="polite"></p></article>
+<aside aria-live="polite"><h2 id="title"></h2>
+<table><thead><tr><th>USD</th><th>Accepted</th><th>Selected</th></tr></thead><tbody></tbody></table>
+<p id="detail"></p><small id="guide"></small></aside>
+</section>
+<footer><span>12 fictional carts · Runs in your tab · No orders or payments</span>
+<a href="https://github.com/autominhlinh/cartparity/blob/main/JOURNEY.md#reproduce-the-benchmark">See all 12 results ↗</a></footer>
+</main>
+<script>
+// Integer minor units only. Nothing from a quote is executed or sent anywhere.
+const scales = Object.freeze({USD:2, GBP:2, EUR:2, CAD:2, AUD:2, BRL:2, SGD:2, INR:2, JPY:0, VND:0, KRW:0, KWD:3, BHD:3});
+const amounts = Object.freeze(['items','shipping','fee','discount','tax','total']);
+const contextKeys = ['market','buyer','delivery','promotion','window','policy','taxMode','expectedCurrency'];
+const limit = 1_000_000_000_000;
+const fail = (reason, field) => {throw {reason,field}};
+function exact(obj,keys,field) {
+  if (!obj || typeof obj!=='object' || Array.isArray(obj) ||
+      Object.keys(obj).length!==keys.length || !keys.every(k=>Object.hasOwn(obj,k)))
+    fail('shape',field);
+}
+function units(v,field) {
+  if (!Number.isSafeInteger(v) || v<0 || v>limit) fail('amount',field);
+  return v;
+}
+function token(x,key) {
+  if(typeof x!=='string'||!/^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,47}$/.test(x)||
+     /^(unknown|undefined|null|pending|n-a|unset|tbd)$/i.test(x)) fail('context',key);
+  return x;
+}
+// Reject duplicate keys and non-integer numeric literals before JSON.parse can round them.
+function parseQuote(text) {
+  if(typeof text!=='string'||new TextEncoder().encode(text).length>65536) fail('file','input');
+  const stack=[];
+  for(const [word] of text.matchAll(/"(?:[^"\\]|\\.)*"\s*:?|[{}[\]]|-?\d+(?:\.\d+)?(?:[Ee][+-]?\d+)?/g)){
+    if(word==='{'||word==='['){
+      if(stack.length>=12) fail('file','depth');
+      stack.push(new Set());
+    }else if(word==='}'||word===']') stack.pop();
+    else if(word.endsWith(':')){
+      const k=JSON.parse(word.slice(0,-1)), seen=stack.at(-1);
+      if(!seen||seen.has(k)) fail('duplicate','input');
+      seen.add(k);
+    }else if(!word.startsWith('"')&&!/^-?\d{1,13}$/.test(word)) fail('amount','input');
+  }
+  return JSON.parse(text);
+}
+function basket(lines,format){
+  if(!Array.isArray(lines)||!lines.length||lines.length>100) fail('basket','lines');
+  if(Object.keys(lines).length!==lines.length) fail('basket','lines');
+  const seen=new Set();
+  return lines.map(x=>{
+    const ucp=format==='ucp';
+    exact(x,[ucp?'item':'sku','quantity'],'lines');
+    if(ucp) exact(x.item,['id'],'item');
+    const sku=token(ucp?x.item.id:x.sku,'sku');
+    if(seen.has(sku)||!Number.isSafeInteger(x.quantity)||x.quantity<1||x.quantity>10000) fail('basket','lines');
+    seen.add(sku);
+    return sku+'*'+x.quantity;
+  }).sort().join('|');
+}
+function woo(q){
+  exact(q,['format','context','items','totals'],'woo');
+  const t=q.totals, fields=['total_items','total_shipping','total_fees','total_discount','total_tax','total_price'];
+  exact(t,['currency_code','currency_minor_unit',...fields],'totals');
+  if(typeof t.currency_code!=='string'||q.context.taxMode!=='exclusive'||t.currency_minor_unit!==scales[t.currency_code]) fail('scale','currency');
+  const values=fields.map((key,i)=>{
+    if(typeof t[key]!=='string'||!/^(0|[1-9]\d{0,12})$/.test(t[key])) fail('amount',amounts[i]);
+    return [amounts[i],Number(t[key])];
+  });
+  return {currency:t.currency_code,lines:q.items,values:Object.fromEntries(values)};
+}
+function ucp(q){
+  exact(q,['format','context','version','status','currency','line_items','totals','noDiscount'],'ucp');
+  if(q.version!=='2026-08-25'||q.status!=='ready_for_complete'||typeof q.noDiscount!=='boolean') fail('version','ucp');
+  if(!Array.isArray(q.totals)||q.totals.length>6) fail('shape','totals');
+  const map={subtotal:'items',fulfillment:'shipping',fee:'fee',tax:'tax',discount:'discount',total:'total'};
+  const values=q.noDiscount?{discount:0}:{};
+  for(const line of q.totals){
+    exact(line,['type','amount'],'totals');
+    if(typeof line.type!=='string'||!Object.hasOwn(map,line.type)) fail('unsupported','totals');
+    const k=map[line.type];
+    if(Object.hasOwn(values,k)) fail('duplicate',k);
+    if(k==='discount'&&(!Number.isSafeInteger(line.amount)||line.amount>=0)) fail('amount',k);
+    values[k]=k==='discount'?-line.amount:line.amount;
+  }
+  return {currency:q.currency,lines:q.line_items,values};
+}
+function normalize(q){
+  const c=q?.context;
+  exact(c,contextKeys,'context');
+  for(const k of contextKeys) token(c[k],k);
+  if(!['inclusive','exclusive'].includes(c.taxMode)||c.policy!=='shared') fail('policy','context');
+  let data;
+  if(q.format==='woo') data=woo(q);
+  else if(q.format==='ucp') data=ucp(q);
+  else {
+    exact(q,['format','context','currency','lines','values'],'quote');
+    if(q.format!=='quote') fail('unsupported','format');
+    data=q;
+  }
+  const {currency,lines,values:v}=data;
+  if(currency!==c.expectedCurrency||!Object.hasOwn(scales,currency)) fail('currency','currency');
+  exact(v,amounts,'values');
+  for(const k of amounts) units(v[k],k);
+  const gross=v.items+v.shipping+v.fee-v.discount;
+  if(gross<0||gross+(c.taxMode==='exclusive'?v.tax:0)!==v.total||
+    (c.taxMode==='inclusive'&&v.tax>gross)) fail('balance','total');
+  return {context:c,currency,basket:basket(lines,q.format),values:v};
+}
+function inspect(q){
+  try { return {ok:true,quote:normalize(q)} }
+  catch(e) { return {ok:false,reason:e?.reason||'invalid',field:e?.field||'quote'} }
+}
+function compare(store,agent){
+  const review=(side,reason,field)=>({verdict:'REVIEW',exitCode:2,side,reason,field,action:'request_comparable_quotes'});
+  const a=inspect(store), b=inspect(agent);
+  if(!a.ok) return review('store',a.reason,a.field);
+  if(!b.ok) return review('agent',b.reason,b.field);
+  const x=a.quote,y=b.quote;
+  if(x.basket!==y.basket) return review('both','different','basket');
+  for(const k of contextKeys) if(x.context[k]!==y.context[k]) return review('both','different',k);
+  const changes=amounts.filter(k=>x.values[k]!==y.values[k]).map(field=>({
+    field,store:x.values[field],agent:y.values[field],delta:y.values[field]-x.values[field]
+  }));
+  return {verdict:changes.length?'DIFF':'MATCH',exitCode:changes.length?1:0,
+    currency:x.currency,minorUnit:scales[x.currency],payableDelta:y.values.total-x.values.total,changes,
+    action:changes.length?'review_changed_lines':'compared_fields_agree'};
+}
+function decimal(text,currency){
+  const d=scales[currency];
+  if(!Object.hasOwn(scales,currency)||typeof text!=='string'||text.length>18||
+     !/^\d+(?:\.\d+)?$/.test(text)) fail('amount','decimal');
+  const [whole,part='']=text.split('.');
+  if(part.length>d) fail('scale','decimal');
+  return units(Number(whole+part.padEnd(d,'0')),'decimal');
+}
+
+
+
+const events=['accepted','refresh','contact','address','shipping','retry','confirm'];
+function exactShape(value,keys){
+  return value && typeof value==='object' && !Array.isArray(value) &&
+    Object.keys(value).length===keys.length && keys.every(k=>Object.hasOwn(value,k));
+}
+
+// Coupons are local integer aliases. Never print their identifiers or amounts.
+function evidence(step,index){
+  if(!exactShape(step,['step','event','settled','quote','coupons']) ||
+     step.step!==index+1 || !events.includes(step.event) ||
+     (index===0)!==(step.event==='accepted')) return 'sequence';
+  if(step.settled!==true) return 'settled';
+  const parsed=inspect(step.quote);
+  if(!parsed.ok) return parsed.field;
+  const coupons=step.coupons;
+  if(!Array.isArray(coupons) || coupons.length>16) return 'coupons';
+  const amountsById=new Map();
+  let allocated=0;
+  for(const entry of coupons){
+    if(!exactShape(entry,['id','amount']) || !Number.isSafeInteger(entry.id) ||
+       entry.id<1 || entry.id>999 || amountsById.has(entry.id) ||
+       !Number.isSafeInteger(entry.amount) || entry.amount<1 || entry.amount>1e12) return 'coupons';
+    amountsById.set(entry.id,entry.amount);
+    allocated+=entry.amount;
+  }
+  if(allocated!==parsed.quote.values.discount) return 'coupons';
+  return {quote:step.quote,coupons:amountsById};
+}
+
+function against(a,b){
+  const result=compare(a.quote,b.quote);
+  if(result.verdict==='REVIEW') return {verdict:'REVIEW',fields:[result.field]};
+  const fields=result.changes.map(c=>c.field);
+  if(a.coupons.size!==b.coupons.size ||
+     [...a.coupons].some(([id,amount])=>b.coupons.get(id)!==amount)) fields.push('coupons');
+  return {verdict:fields.length?'DIFF':'MATCH',fields};
+}
+
+function summarize(rows){
+  const fields=[...new Set(rows.flatMap(row=>row.fields))];
+  const first=rows.find(row=>row.verdict!=='MATCH')?.step ?? null;
+  const verdict=rows.some(row=>row.verdict==='REVIEW')?'REVIEW':first?'DIFF':'MATCH';
+  const exitCode={MATCH:0,DIFF:1,REVIEW:2}[verdict];
+  return {verdict,exitCode,first,fields,rows,
+    action:['confirm_with_buyer','review_changes','collect_evidence'][exitCode]};
+}
+
+// A settled observation is always checked against the original agreement.
+// An invalid observation breaks adjacency, never the agreement.
+function checkJourney(input){
+  const invalid=()=>summarize([{step:1,verdict:'REVIEW',fields:['journey']}]);
+  try{
+    if(!exactShape(input,['steps']) || !Array.isArray(input.steps) ||
+       input.steps.length<2 || input.steps.length>24) return invalid();
+    const rows=[];
+    let baseline,previous;
+    for(let index=0;index<input.steps.length;index++){
+      const step=index+1;
+      const item=evidence(input.steps[index],index);
+      if(typeof item==='string'){
+        rows.push({step,verdict:'REVIEW',fields:[item]});
+        if(!index) break;
+        previous=undefined;
+        continue;
+      }
+      if(!index) baseline=item;
+      const decision=against(baseline,item);
+      const row={step,...decision};
+      if(previous && decision.verdict!=='REVIEW'){
+        const delta=against(previous,item);
+        row.changed=delta.fields;
+        row.recovered=decision.verdict==='MATCH' && delta.verdict==='DIFF';
+      }
+      rows.push(row);
+      previous=decision.verdict==='REVIEW'?undefined:item;
+    }
+    return summarize(rows);
+  }catch{return invalid()}
+}
+
+// The caller supplies a projection from an instrumented test page, never a URL.
+function createJourney(){
+  const steps=[];
+  let busy=false;
+  return {
+    async capture(page,event,project){
+      if(busy || steps.length>=24) throw Error('Capture 2 to 24 steps in sequence');
+      busy=true;
+      const step=steps.length+1;
+      try{
+        const snapshot=await project(page);
+        if(!exactShape(snapshot,['settled','quote','coupons'])) throw Error();
+        const frame=structuredClone({step,event,...snapshot});
+        if(typeof evidence(frame,step-1)==='string') throw Error();
+        steps.push(frame);
+      }catch{
+        steps.push({step,event,settled:false,quote:null,coupons:[]});
+        throw Error('Missing or invalid checkout evidence');
+      }finally{busy=false}
+    },
+    result(){return checkJourney(busy?null:{steps})}
+  };
+}
+
+
+
+function frame(step,event,edits={}){
+  const context={market:'US-OR',buyer:'guest',delivery:'ground',promotion:'eligible',
+    window:'slot-1',policy:'shared',taxMode:'exclusive',expectedCurrency:'USD'};
+  const values={items:3000,shipping:300,fee:0,tax:0,discount:300,...edits};
+  values.total=values.items+values.shipping+values.fee+values.tax-values.discount;
+  const quote={format:'quote',currency:'USD',context,lines:[{sku:'cup-blue',quantity:1}],values};
+  return {step,event,settled:true,quote,coupons:values.discount?[{id:1,amount:values.discount}]:[]};
+}
+
+// Fixed $3 coupon for a merchandise subtotal of at least $30.
+// The calculator is independent of the comparator and only generates examples.
+function thresholdFixture(items){
+  const discount=items>=3000?300:0;
+  return {steps:[frame(1,'accepted',{items,discount}),frame(2,'refresh',{items,discount})]};
+}
+
+function journeyCases(){
+  const trial=(label,expected,edit)=>{
+    const steps=[frame(1,'accepted'),frame(2,'contact'),frame(3,'address'),frame(4,'confirm')];
+    edit(steps);
+    return {label,expected,steps};
+  };
+  return [
+    trial('Coupon disappears, then returns','DIFF',s=>{s[1]=frame(2,'contact',{discount:0})}),
+    trial('No price change','MATCH',()=>{}),
+    trial('Free shipping hides the loss','DIFF',s=>{s[2]=frame(3,'address',{discount:0,shipping:0})}),
+    trial('A different coupon pays the same','DIFF',s=>{s[2].coupons[0].id=2}),
+    trial('The tax changes by one cent','DIFF',s=>{s[2]=frame(3,'address',{tax:1})}),
+    trial('The quote is still loading','REVIEW',s=>{s[2].settled=false}),
+    trial('The delivery region changes','REVIEW',s=>{s[2].quote.context.market='US-WA'}),
+    trial('The discount split is missing','REVIEW',s=>{s[1].coupons=[]}),
+    trial('A fee offsets a larger discount','DIFF',s=>{s[1]=frame(2,'contact',{fee:50,discount:350})}),
+    trial('Discount missing at confirmation','DIFF',s=>{s[3]=frame(4,'confirm',{discount:0})}),
+    trial('Two coupons trade amounts','DIFF',s=>{
+      for(const item of s) item.coupons=[{id:1,amount:100},{id:2,amount:200}];
+      s[2].coupons=[{id:1,amount:200},{id:2,amount:100}];
+    }),
+    trial('Tax changes after region switch','REVIEW',s=>{
+      s[2]=frame(3,'address',{tax:80});
+      s[2].quote.context.market='US-WA';
+    })
+  ];
+}
+
+function scoreJourneys(){
+  return journeyCases().map(({label,expected,steps})=>{
+    const endpoint=steps[0].quote.values.total===steps.at(-1).quote.values.total?'MATCH':'DIFF';
+    const result=checkJourney({steps});
+    return {label,expected,endpoint,actual:result.verdict,first:result.first};
+  });
+}
+
+const find=id=>document.getElementById(id);
+const money=n=>(n<0?'−':'')+'$'+(Math.abs(n)/100).toFixed(2);
+const names=['Coupon applied','Contact updated','Address updated','Final review'];
+const cases=journeyCases();
+const menu=find('example');
+for(const [i,example] of cases.entries()) menu.add(new Option(example.label,i));
+function render(selected){
+  const {steps}=cases[Number(menu.value)];
+  const result=checkJourney({steps});
+  const index=selected??(result.first||4)-1;
+  const step=steps[index],row=result.rows[index];
+  find('decision').textContent=result.verdict;
+  find('decision').dataset.state=result.verdict;
+  const buttons=find('steps');
+  buttons.replaceChildren();
+  for(const [i,item] of steps.entries()){
+    const status=result.rows[i];
+    const b=document.createElement('button');
+    b.dataset.state=status.verdict;
+    b.setAttribute('aria-pressed',String(i===index));
+    const badge=document.createElement('i'),label=document.createElement('span');
+    const state=document.createElement('em'),amount=document.createElement('b');
+    badge.textContent=i+1;
+    label.textContent=names[i];
+    state.textContent=i===0?'Starting price':status.recovered?'Back to baseline':
+      ({MATCH:'Unchanged',DIFF:'Changed',REVIEW:'Check evidence'})[status.verdict];
+    label.append(state);
+    amount.textContent=item.settled?money(item.quote.values.total):'Pending';
+    b.append(badge,label,amount);
+    b.onclick=()=>{render(i);buttons.children[i].focus({preventScroll:true})};
+    buttons.append(b);
+  }
+  find('summary').textContent=result.first?
+    'First flag at step '+result.first+'. '+(result.rows.at(-1).verdict==='MATCH'?
+      'The final price matches the original. The earlier flag still counts.':'Check the flagged step before asking the buyer to confirm.'):
+    'All four observations agree. The buyer still needs to confirm.';
+  find('title').textContent='Step '+(index+1)+' · '+names[index];
+  const body=document.querySelector('tbody');
+  body.replaceChildren();
+  for(const [key,label] of Object.entries({items:'Cup',discount:'Discount',shipping:'Delivery',fee:'Fee',tax:'Tax',total:'Total'})){
+    const line=body.insertRow();
+    line.insertCell().textContent=label;
+    for(const snap of [steps[0],step]){
+      const v=snap.quote.values[key];
+      line.insertCell().textContent=snap.settled?money(key==='discount'?-v:v):'—';
+    }
+    if(row.fields.includes(key))line.className='changed';
+  }
+  const guidance={
+    settled:'Wait for checkout to finish updating. The displayed numbers may still change.',
+    market:'The region changed. Get a comparable quote for the new destination.',
+    coupons:'The discount breakdown is incomplete. Check which coupons were applied.'
+  };
+  find('detail').textContent=row.verdict==='REVIEW'?guidance[row.fields[0]]:
+    row.recovered?'The original terms returned. The preceding step still needs an explanation.':
+    row.verdict==='MATCH'?'The amounts and coupon allocation agree with the accepted quote.':
+    row.fields.length===1&&row.fields[0]==='coupons'?'The dollar amounts match, but the coupon allocation changed.':
+    'Changed since acceptance — '+row.fields.join(', ')+'.';
+  find('guide').textContent='Coupon allocations · '+(step.settled&&row.verdict!=='REVIEW'?
+    step.coupons.map(c=>'#'+c.id+' '+money(c.amount)).join(' + ')||'None':'Unverified');
+}
+menu.onchange=()=>render();
+find('save').onclick=()=>{
+  const {steps}=cases[Number(menu.value)];
+  const blob=new Blob([JSON.stringify({steps},null,2)+'\n'],{type:'application/json'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='checkout-'+(Number(menu.value)+1)+'.json';
+  a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+};
+render();
+
+</script></body></html>

@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Where did the coupon go? · CartParity</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#181934;--paper:#f5f4fc;--purple:#513bc1;--line:#dcdbea;--muted:#545570;--alert:#a63217}
+body{margin:0;color:var(--ink);background:var(--paper);font:16px/1.5 system-ui,sans-serif}
+main,nav{width:min(1024px,92%);margin:auto}
+header{background:#fff;border-bottom:1px solid var(--line)}
+nav,.line,footer,.head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+nav{padding:15px 0}
+nav a:first-child{color:var(--ink);font-weight:800;font-size:21px;letter-spacing:-1px;text-decoration:none}
+nav a:first-child span{color:var(--purple)}
+a{color:var(--purple);text-underline-offset:4px}
+h1,h2,p{margin:0}
+h1{font:normal clamp(2.15rem,5.5vw,4rem)/1.05 Georgia,serif;letter-spacing:-.045em;margin:36px 0 12px}
+main>p,footer,small{color:var(--muted)}
+.head{margin:32px 0 18px;flex-wrap:wrap}
+label,button,select{font:600 15px system-ui}
+button,select{color:var(--ink);cursor:pointer}
+select{background:#fff;border:1px solid #aaa9c1;border-radius:6px;padding:11px;max-width:100%;margin-left:8px}
+button{padding:12px 18px;color:#fff;background:var(--purple);border:1px solid var(--purple);border-radius:6px}
+button:hover{filter:brightness(.94)}
+:focus-visible{outline:3px solid #137478;outline-offset:3px}
+section{display:grid;grid-template-columns:1.12fr 1fr;background:white;border:1px solid var(--line);border-radius:12px;box-shadow:0 5px 18px #2420570a}
+article,aside{min-width:0;padding:clamp(18px,3.3vw,36px)}
+aside{border-left:1px dashed #b8b5cd;background:#fffef9;border-radius:0 12px 12px 0}
+h2{font-size:19px;letter-spacing:-.03em}
+#steps{margin:18px 0}
+#steps button{display:grid;width:100%;grid-template-columns:24px 1fr auto;align-items:center;text-align:left;gap:11px;color:var(--ink);padding:13px 12px;background:white;border-color:transparent}
+#steps button[aria-pressed=true]{border-color:var(--purple);background:#f1eeff}
+#steps em{font:normal 600 13px system-ui;display:block;margin-top:3px;color:var(--muted)}
+#steps button[data-state=DIFF] em,#decision[data-state=DIFF]{color:var(--alert)}
+#steps button[data-state=MATCH] em,#decision[data-state=MATCH]{color:#116952}
+#steps button[data-state=REVIEW] em,#decision[data-state=REVIEW]{color:#885100}
+#steps i{font:normal 600 13px/24px system-ui;text-align:center;background:#eae8f9;color:var(--purple);border-radius:50%}
+#steps b,.money{font:600 16px/1.6 ui-monospace,Consolas,monospace}
+#decision{font-size:13px;font-weight:800;letter-spacing:.09em}
+#summary{border-top:1px solid var(--line);padding-top:16px}
+table{width:100%;border-collapse:collapse;margin:18px 0;font-size:15px}
+th,td{padding:9px 0;text-align:right;font-variant-numeric:tabular-nums}
+th:first-child,td:first-child{text-align:left}
+th{font-size:13px;color:var(--muted);font-weight:600}
+thead,tr:last-child{border-bottom:1px dashed #c4bfae}
+tr:last-child td{border-top:1px solid #c4bfae;padding:13px 0;font-weight:750}
+.changed{color:var(--alert);font-weight:700}
+#detail{min-height:3em}
+aside small{display:block;margin-top:14px}
+footer{font-size:14px;flex-wrap:wrap;margin:25px 0 40px}
+@media(max-width:740px){
+ section{grid-template-columns:1fr}aside{border:0;border-top:1px dashed #b8b5cd;border-radius:0 0 12px 12px}
+ .head{margin:22px 0 14px}label,select{width:100%}select{margin:6px 0 0;font-size:16px}
+ h1{margin-top:24px}#steps button{padding:9px 6px}nav{font-size:14px}#steps{margin:12px 0}
+}
+</style></head>
+<body>
+<header><nav><a href="./index.html">Cart<span>Parity</span></a><a href="https://github.com/autominhlinh/cartparity/blob/main/JOURNEY.md">Run in Playwright ↗</a></nav></header>
+<main>
+<h1>Where did the coupon go?</h1>
+<p>A $30 cup qualifies for $3 off. Follow the price through checkout and see what a final total can hide.</p>
+<div class="head"><label>Try a case <select id="example"></select></label><button id="save">Save test JSON</button></div>
+<section>
+<article><div class="line"><h2>Checkout history</h2><span id="decision"></span></div>
+<div id="steps" aria-label="Compare a step with the accepted quote"></div>
+<p id="summary" aria-live="polite"></p></article>
+<aside aria-live="polite"><h2 id="title"></h2>
+<table><thead><tr><th>USD</th><th>Accepted</th><th>Selected</th></tr></thead><tbody></tbody></table>
+<p id="detail"></p><small id="guide"></small></aside>
+</section>
+<footer><span>12 fictional carts · Runs in your tab · No orders or payments</span>
+<a href="https://github.com/autominhlinh/cartparity/blob/main/JOURNEY.md#reproduce-the-benchmark">See all 12 results ↗</a></footer>
+</main>
+<script>
+/*JOURNEY*/
+</script></body></html>

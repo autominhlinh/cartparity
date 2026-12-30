@@ -7,6 +7,9 @@ inputs:
   agent:
     required: false
     description: Relative path to the agent fixture
+  journey:
+    required: false
+    description: Relative path to a stripped journey fixture. Use alone.
   handoff:
     required: false
     description: Relative path to a stripped three-stage bundle. Use instead of store and agent.

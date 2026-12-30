@@ -23,3 +23,12 @@ writeFileSync(new URL('storefront.html',dir),shopHtml);
 const handoffCode=['core.mjs','handoff.mjs','handoff-demo.mjs']
  .map(f=>read(f).replace(/^import .*?;/gm,'').replace(/^export /gm,'')).join('\n');
 writeFileSync(new URL('handoff.html',dir),read('handoff-page.html').replace('/*HANDOFF*/',()=>handoffCode));
+
+// Bundle the same comparator and examples for an offline walkthrough.
+import {journeyCases} from './journey-demo.mjs';
+const journeyCode=['core.mjs','journey.mjs','journey-demo.mjs','journey-browser.mjs']
+ .map(f=>read(f).replace(/^import .*?;/gm,'').replace(/^export /gm,'')).join('\n');
+writeFileSync(new URL('journey.html',dir),read('journey-page.html').replace('/*JOURNEY*/',()=>journeyCode));
+for(const [index,name] of ['journey','stable'].entries()){
+  writeFileSync(new URL(name+'.json',dir),JSON.stringify({steps:journeyCases()[index].steps},null,2)+'\n');
+}

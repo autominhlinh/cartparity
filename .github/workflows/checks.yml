@@ -29,6 +29,20 @@ jobs:
       - run: node shop-test.mjs
       - run: node handoff-test.mjs
       - run: node compatibility-test.mjs
+      - run: node journey-test.mjs
+      - name: Check an unchanged journey
+        uses: ./
+        with:
+          journey: docs/stable.json
+      - name: Catch a recovered discount
+        id: recovered
+        continue-on-error: true
+        uses: ./
+        with:
+          journey: docs/journey.json
+      - name: Check that the intervening change survived
+        if: steps.recovered.outcome != 'failure' || steps.recovered.outputs.verdict != 'DIFF' || steps.recovered.outputs.fields != 'discount,total,coupons'
+        run: exit 1
       - run: node examples/try.mjs
       - name: Exercise the agent handoff with fictional baskets
         run: node agent-kit.mjs verify

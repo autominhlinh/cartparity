@@ -39,7 +39,7 @@ Read `result.structuredContent`. On a protocol error, a missing result or confli
 
 ## Continuous integration
 
-The repository's read-only [checks workflow](https://github.com/autominhlinh/cartparity/blob/v0.7.0/.github/workflows/checks.yml) exercises Node 22 and 24. The integration test checks all four examples through the CLI, Action entry point and a fresh stdio server. For an existing trusted runner with this revision checked out, use these steps.
+The repository's read-only [checks workflow](https://github.com/autominhlinh/cartparity/blob/v0.8.0/.github/workflows/checks.yml) exercises Node 22 and 24. The integration test checks all four examples through the CLI, Action entry point and a fresh stdio server. For an existing trusted runner with this revision checked out, use these steps.
 
 ```yaml
 - run: node agent-kit.mjs verify

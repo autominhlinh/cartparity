@@ -3,6 +3,7 @@ import {openSync,fstatSync,closeSync,readSync,lstatSync} from 'node:fs';
 import {checkHandoff,handoffMarkdown} from './handoff.mjs';
 import {labRequest,benchmark} from './shop.mjs';
 import {preflight} from './safety.mjs';
+import {checkJourney} from './journey.mjs';
 import {compare,parseQuote} from './core.mjs';
 function read(path){
   if(!lstatSync(path).isFile()) throw Error();
@@ -19,9 +20,15 @@ function read(path){
 }
 const args=process.argv.slice(2);
 if(args.length===1&&args[0]==='--version'){
-  console.log('0.7.0');
+  console.log('0.8.0');
 }else if(args.length===1&&args[0]==='--help'){
-  console.log('cartparity handoff BUNDLE.json [--markdown]\ncartparity STORE.json AGENT.json\ncartparity --preflight BEFORE.json CURRENT.json\ncartparity lab catalog | cartparity lab benchmark | cartparity lab REQUEST.json\n0 match | 1 difference | 2 review or invalid input');
+  console.log('cartparity journey TRACE.json\ncartparity handoff BUNDLE.json [--markdown]\ncartparity STORE.json AGENT.json\ncartparity --preflight BEFORE.json CURRENT.json\ncartparity lab catalog | cartparity lab benchmark | cartparity lab REQUEST.json\n0 match | 1 difference | 2 review or invalid input');
+}else if(args[0]==='journey'){
+  let input;
+  try{if(args.length===2) input=read(args[1])}catch{}
+  const decision=checkJourney(input);
+  console.log(JSON.stringify(decision,null,2));
+  process.exitCode=decision.exitCode;
 }else if(args[0]==='handoff'){
   let input;
   const markdown=args[2]==='--markdown';

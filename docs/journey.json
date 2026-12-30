@@ -1,0 +1,155 @@
+{
+  "steps": [
+    {
+      "step": 1,
+      "event": "accepted",
+      "settled": true,
+      "quote": {
+        "format": "quote",
+        "currency": "USD",
+        "context": {
+          "market": "US-OR",
+          "buyer": "guest",
+          "delivery": "ground",
+          "promotion": "eligible",
+          "window": "slot-1",
+          "policy": "shared",
+          "taxMode": "exclusive",
+          "expectedCurrency": "USD"
+        },
+        "lines": [
+          {
+            "sku": "cup-blue",
+            "quantity": 1
+          }
+        ],
+        "values": {
+          "items": 3000,
+          "shipping": 300,
+          "fee": 0,
+          "tax": 0,
+          "discount": 300,
+          "total": 3000
+        }
+      },
+      "coupons": [
+        {
+          "id": 1,
+          "amount": 300
+        }
+      ]
+    },
+    {
+      "step": 2,
+      "event": "contact",
+      "settled": true,
+      "quote": {
+        "format": "quote",
+        "currency": "USD",
+        "context": {
+          "market": "US-OR",
+          "buyer": "guest",
+          "delivery": "ground",
+          "promotion": "eligible",
+          "window": "slot-1",
+          "policy": "shared",
+          "taxMode": "exclusive",
+          "expectedCurrency": "USD"
+        },
+        "lines": [
+          {
+            "sku": "cup-blue",
+            "quantity": 1
+          }
+        ],
+        "values": {
+          "items": 3000,
+          "shipping": 300,
+          "fee": 0,
+          "tax": 0,
+          "discount": 0,
+          "total": 3300
+        }
+      },
+      "coupons": []
+    },
+    {
+      "step": 3,
+      "event": "address",
+      "settled": true,
+      "quote": {
+        "format": "quote",
+        "currency": "USD",
+        "context": {
+          "market": "US-OR",
+          "buyer": "guest",
+          "delivery": "ground",
+          "promotion": "eligible",
+          "window": "slot-1",
+          "policy": "shared",
+          "taxMode": "exclusive",
+          "expectedCurrency": "USD"
+        },
+        "lines": [
+          {
+            "sku": "cup-blue",
+            "quantity": 1
+          }
+        ],
+        "values": {
+          "items": 3000,
+          "shipping": 300,
+          "fee": 0,
+          "tax": 0,
+          "discount": 300,
+          "total": 3000
+        }
+      },
+      "coupons": [
+        {
+          "id": 1,
+          "amount": 300
+        }
+      ]
+    },
+    {
+      "step": 4,
+      "event": "confirm",
+      "settled": true,
+      "quote": {
+        "format": "quote",
+        "currency": "USD",
+        "context": {
+          "market": "US-OR",
+          "buyer": "guest",
+          "delivery": "ground",
+          "promotion": "eligible",
+          "window": "slot-1",
+          "policy": "shared",
+          "taxMode": "exclusive",
+          "expectedCurrency": "USD"
+        },
+        "lines": [
+          {
+            "sku": "cup-blue",
+            "quantity": 1
+          }
+        ],
+        "values": {
+          "items": 3000,
+          "shipping": 300,
+          "fee": 0,
+          "tax": 0,
+          "discount": 300,
+          "total": 3000
+        }
+      },
+      "coupons": [
+        {
+          "id": 1,
+          "amount": 300
+        }
+      ]
+    }
+  ]
+}

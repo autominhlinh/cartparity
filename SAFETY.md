@@ -6,13 +6,13 @@ Two blue cups cost $24 plus $3 delivery. A refreshed quote adds a $5 fee and a $
 
 ## Repeat the first case
 
-From the v0.7.0 source, run Node 22 or later.
+From the v0.8.0 source, run Node 22 or later.
 
 ```sh
 node safety-test.mjs
 ```
 
-For a single replay, use this ES module next to the two training files in a project with cartparity@0.7.0 installed.
+For a single replay, use this ES module next to the two training files in a project with cartparity@0.8.0 installed.
 
 ```js
 import { readFileSync } from 'node:fs';

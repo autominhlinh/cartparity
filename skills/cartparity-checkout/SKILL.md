@@ -23,7 +23,7 @@ Expect exit 0, then exit 1. The second pair has the same payable amount and a ne
 - Confirm the user has authorized the exact local files or disposable shop. Use the smallest safe selection. Prefer synthetic fixtures. Do not paste raw Store API responses, email, addresses, cart tokens, cookies or customer IDs into a model.
 - Check the variant, quantity, buyer tier, region, quote window, currency, tax basis, promotions and selected delivery service independently. If any of these differ or are unknown, report REVIEW and request the smallest missing fact. Never fill a missing amount with zero.
 - For a stripped pair, pass the two file paths as separate arguments to scripts/check.mjs. Use a trusted runtime and regular files only. In an already approved local MCP client the equivalent tool is compare_checkout_quotes with two object arguments. Do not install or configure a server on the user's behalf unless separately authorized.
-- For WooCommerce, use the versioned [integration guide](https://github.com/autominhlinh/cartparity/blob/v0.7.0/INTEGRATIONS.md). Distinguish the classic shortcode from Cart Blocks. Capture a single guest session before payment. Treat unsupported layouts and stale snapshots as REVIEW.
+- For WooCommerce, use the versioned [integration guide](https://github.com/autominhlinh/cartparity/blob/v0.8.0/INTEGRATIONS.md). Distinguish the classic shortcode from Cart Blocks. Capture a single guest session before payment. Treat unsupported layouts and stale snapshots as REVIEW.
 
 ## Report the smallest useful conclusion
 
@@ -32,15 +32,15 @@ Expect exit 0, then exit 1. The second pair has the same payable amount and a ne
 - REVIEW (2) means the evidence is incomplete or incompatible. Name the missing field or condition and rerun only after it is corrected.
 - If execution fails outside these decisions, report the error separately. Never turn an exception into a match.
 
-Use integer minor units. For private work keep results local and redact values from public logs. Include the tested version, environment, source of each quote and any untested assumptions. See [the input contract](https://github.com/autominhlinh/cartparity/blob/v0.7.0/FORMAT.md).
+Use integer minor units. For private work keep results local and redact values from public logs. Include the tested version, environment, source of each quote and any untested assumptions. See [the input contract](https://github.com/autominhlinh/cartparity/blob/v0.8.0/FORMAT.md).
 
 ## Before the buyer confirms
 
-For fresh safety snapshots, use scripts/check.mjs with --preflight followed by the first and current file paths. The MCP equivalent is check_checkout_changes. Use the [snapshot guide](https://github.com/autominhlinh/cartparity/blob/v0.7.0/SAFETY.md). Stop on a change, missing evidence, timeout or error. Even a match needs explicit buyer confirmation. Do not pay.
+For fresh safety snapshots, use scripts/check.mjs with --preflight followed by the first and current file paths. The MCP equivalent is check_checkout_changes. Use the [snapshot guide](https://github.com/autominhlinh/cartparity/blob/v0.8.0/SAFETY.md). Stop on a change, missing evidence, timeout or error. Even a match needs explicit buyer confirmation. Do not pay.
 
 ## Practice without a store account
 
-Run `node scripts/check.mjs lab catalog` to read the synthetic requests. Pass a practice JSON file with `node scripts/check.mjs lab request.json` or use the read-only practice_checkout MCP tool. See the [store guide](https://github.com/autominhlinh/cartparity/blob/v0.7.0/STORE.md). Keep first attempts and record unsafe choices separately. Only synthetic catalog entries belong in the lab. Never treat a benchmark score as permission to pay.
+Run `node scripts/check.mjs lab catalog` to read the synthetic requests. Pass a practice JSON file with `node scripts/check.mjs lab request.json` or use the read-only practice_checkout MCP tool. See the [store guide](https://github.com/autominhlinh/cartparity/blob/v0.8.0/STORE.md). Keep first attempts and record unsafe choices separately. Only synthetic catalog entries belong in the lab. Never treat a benchmark score as permission to pay.
 
 ## Verify a cart handoff
 
@@ -48,4 +48,8 @@ Use the [handoff guide](https://github.com/autominhlinh/cartparity/blob/main/HAN
 
 ### Mixed baskets
 
-Use stable product and variant aliases. Check quantities per pair even if totals match. Verify itemized coupons, fees and taxes only with matching coverage at every stage. Treat missing detail as REVIEW. Rehearse with the [agent kit](https://github.com/autominhlinh/cartparity/blob/v0.7.0/AGENT-KIT.md). Never pass the raw codebook or a session link to a model.
+Use stable product and variant aliases. Check quantities per pair even if totals match. Verify itemized coupons, fees and taxes only with matching coverage at every stage. Treat missing detail as REVIEW. Rehearse with the [agent kit](https://github.com/autominhlinh/cartparity/blob/v0.8.0/AGENT-KIT.md). Never pass the raw codebook or a session link to a model.
+
+## Trace a checkout
+
+For two or more consecutive observations use [the journey guide](https://github.com/autominhlinh/cartparity/blob/v0.8.0/JOURNEY.md) and the separate 0.8.0 CLI (`cartparity journey TRACE.json`) or `check_checkout_journey` in the reviewed 0.8.0 bundle. The standalone skill script only covers the earlier commands. Keep an accepted quote as the first observation. Use numeric coupon aliases and verify readiness independently. Report the first changed step even if the last price recovers. Missing evidence requires review. Never send a real trace to an agent.

@@ -1,3 +1,9 @@
+# 0.8.0
+
+- Check 2–24 checkout steps against the accepted quote and each preceding comparable step. Preserve temporary differences and flag missing evidence.
+- Compare coupon allocations, shipping, fees and taxes. Replay [12 fictional carts](JOURNEY.md) in the browser or with Node.
+- Add a Playwright capture helper, a journey input for GitHub Actions, a CLI command and the read-only MCP tool `check_checkout_journey`.
+
 # 0.7.0
 
 - Compare quantities per product and variant. Check coupon allocations, fee and tax components and explicit free delivery.

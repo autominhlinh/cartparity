@@ -2,6 +2,7 @@
 import {checkHandoff} from './handoff.mjs';
 import {labRequest} from './shop.mjs';
 import {preflight} from './safety.mjs';
+import {checkJourney} from './journey.mjs';
 import {compare,parseQuote} from './core.mjs';
 const version='2025-11-25';
 const name='compare_checkout_quotes';
@@ -27,6 +28,16 @@ const handoffTool={name:'check_cart_handoff',title:'Check the buyer cart',
  description:'Compare a promised cart, a store snapshot and the settled buyer view. Only stripped records. Never send session links or payment information.',
  inputSchema:{type:'object',properties:{agent:{type:'object'},store:{type:'object'},view:{type:'object'}},
  required:['agent','store','view'],additionalProperties:false},annotations:{...tool.annotations,idempotentHint:false}};
+const journeyTool={name:'check_checkout_journey',title:'Trace checkout changes',
+  description:'Check consecutive settled, stripped checkout steps offline. Use numeric coupon aliases only. Never pass customer information, raw carts or payment details. No result approves payment.',
+  inputSchema:{type:'object',properties:{steps:{type:'array',minItems:2,maxItems:24,items:{
+    type:'object',properties:{step:{type:'integer',minimum:1,maximum:24},
+    event:{enum:['accepted','contact','address','shipping','refresh','retry','confirm']},
+    settled:{type:'boolean'},quote:{type:'object'},coupons:{type:'array',maxItems:16,items:{
+      type:'object',properties:{id:{type:'integer',minimum:1,maximum:999},amount:{type:'integer',minimum:1}},
+      required:['id','amount'],additionalProperties:false}}},
+    required:['step','event','settled','quote','coupons'],additionalProperties:false}}},
+    required:['steps'],additionalProperties:false},annotations:tool.annotations};
 let state='new';
 function reply(id,result){process.stdout.write(JSON.stringify({jsonrpc:'2.0',id,result})+'\n')}
 function error(id,code,message){process.stdout.write(JSON.stringify({jsonrpc:'2.0',id,error:{code,message}})+'\n')}
@@ -44,12 +55,16 @@ function handle(line){
   if(method==='initialize'&&state==='new'){
     if(typeof params?.protocolVersion!=='string')return error(id,-32602,'Protocol version required');
     state='starting';
-    return reply(id,{protocolVersion:version,capabilities:{tools:{listChanged:false}},serverInfo:{name:'cartparity',version:'0.7.0'}});
+    return reply(id,{protocolVersion:version,capabilities:{tools:{listChanged:false}},serverInfo:{name:'cartparity',version:'0.8.0'}});
   }
   if(state!=='ready')return error(id,-32002,'Initialize first');
-  if(method==='tools/list')return reply(id,{tools:[tool,gate,labTool,handoffTool]});
+  if(method==='tools/list')return reply(id,{tools:[tool,gate,labTool,handoffTool,journeyTool]});
   if(method!=='tools/call')return error(id,-32601,'Unknown method');
   const args=params?.arguments;
+  if(params?.name===journeyTool.name){
+    const r=checkJourney(args);
+    return reply(id,{structuredContent:r,content:[{type:'text',text:JSON.stringify(r)}],isError:false});
+  }
   if(params?.name===handoffTool.name){
     const r=checkHandoff(args);
     return reply(id,{structuredContent:r,content:[{type:'text',text:JSON.stringify(r)}],isError:false});
