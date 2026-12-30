@@ -265,8 +265,8 @@ function reproduce(id){
 function report(id){
   const {title,step,want,actual,diagnosis}=reproduce(id);
   const fields=actual.changes?.map(c=>c.field).join(', ')||actual.field||'none';
-  return ['## '+title,'Synthetic replay with CartParity 0.10.0. No live store tested.',
-    '1. Run `npx cartparity@0.10.0 reproduce '+id+'`.','2. '+step,
+  return ['## '+title,'Synthetic replay with CartParity 0.11.0. No live store tested.',
+    '1. Run `npx cartparity@0.11.0 reproduce '+id+'`.','2. '+step,
     'Expected detector result **'+want+'**. Observed **'+actual.verdict+'**.',
     'Affected fields or review point — '+fields+'.',diagnosis,
     'For an upstream report, replace this simulation with independently verified versions, steps and observations.'].join('\n\n');
@@ -317,7 +317,7 @@ function draw(){
    a.verdict==='REVIEW'?'Check '+a.field+' before comparing amounts.':'Changed fields — '+a.changes.map(c=>c.field).join(', ')+'.';
  el('detail').textContent='Expected detector result '+r.want+' · Exit '+a.exitCode;
  el('report').textContent=report(r.id);
- el('commands').textContent='npx cartparity@0.10.0 reproduce '+r.id+'\nnpx cartparity@0.10.0 export playwright '+r.id;
+ el('commands').textContent='npx cartparity@0.11.0 reproduce '+r.id+'\nnpx cartparity@0.11.0 export playwright '+r.id;
 }
 menu.onchange=draw;
 el('next').onclick=()=>{menu.selectedIndex=(menu.selectedIndex+1)%menu.length;draw()};

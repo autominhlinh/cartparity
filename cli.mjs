@@ -20,14 +20,17 @@ function read(path){
 }
 import {start} from './starter.mjs';
 const args=process.argv.slice(2);
-if(['cases','reproduce','export','playground'].includes(args[0])){
+if(['doctor','verify-fix','undo'].includes(args[0]) ||
+    args[0]==='init' && !['playwright','qit'].includes(args[1])){
+  process.exitCode=(await import('./kit-cli.mjs')).kitCommand(args);
+}else if(['cases','reproduce','export','playground'].includes(args[0])){
   process.exitCode=(await import('./playground.mjs')).playground(args);
-}else if(['demo','doctor','init'].includes(args[0])){
+}else if(['demo','init'].includes(args[0])){
   process.exitCode=start(args);
 }else if(args.length===1&&args[0]==='--version'){
-  console.log('0.10.0');
+  console.log('0.11.0');
 }else if(args.length===1&&args[0]==='--help'){
-  console.log('cartparity cases | reproduce ID | export playwright [ID] | playground\ncartparity demo | doctor | init playwright | init qit\ncartparity journey TRACE.json\ncartparity handoff BUNDLE.json [--markdown]\ncartparity STORE.json AGENT.json\ncartparity --preflight BEFORE.json CURRENT.json\ncartparity lab catalog | cartparity lab benchmark | cartparity lab REQUEST.json\n0 match | 1 difference | 2 review or invalid input');
+  console.log('cartparity cases | reproduce ID | export playwright [ID] | playground\ncartparity demo | doctor [--json] | init playwright | init qit\ncartparity init|undo medusa|saleor|vendure|hydrogen|woocommerce|quote [--dry-run]\ncartparity verify-fix EVIDENCE.json [--ci | --json | --html FILE.html]\ncartparity journey TRACE.json\ncartparity handoff BUNDLE.json [--markdown]\ncartparity STORE.json AGENT.json\ncartparity --preflight BEFORE.json CURRENT.json\ncartparity lab catalog | cartparity lab benchmark | cartparity lab REQUEST.json\n0 match | 1 difference | 2 review or invalid input');
 }else if(args[0]==='journey'){
   let input;
   try{if(args.length===2) input=read(args[1])}catch{}

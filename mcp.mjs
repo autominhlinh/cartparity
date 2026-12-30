@@ -55,7 +55,7 @@ function regression(name,args){
   if(n===0&&name==='list_regression_cases')return {cases:catalog()};
   if(n===0&&name==='prepare_test_store')return {mode:'plan-only',
     requires:['Node 22+ with bundled npm','Chrome or Playwright Chromium','Explicit permission for temporary downloads and a loopback server'],
-    command:'npx cartparity@0.10.0 playground',
+    command:'npx cartparity@0.11.0 playground',
     expected:['One cup $18','Two cups $33','Apply pair3 $30','Reduce and reload $18','Separate tin $20.50'],
     boundary:'Use only the built-in synthetic shop. Never pay.'};
   if(n===2&&name==='compare_cart_evidence'&&Object.hasOwn(args,'store')&&Object.hasOwn(args,'agent'))
@@ -65,8 +65,19 @@ function regression(name,args){
   if(name==='reproduce_cart_issue')return replay;
   if(name==='export_regression_test')return {source:spec(args.id),
     fixture:{expected:replay.expected,observed:replay.observed},report:report(args.id),
-    command:'npx cartparity@0.10.0 export playwright '+args.id};
+    command:'npx cartparity@0.11.0 export playwright '+args.id};
 }
+import {platforms,verifyFix} from './kit.mjs';
+const fixTool={
+  name:'verify_checkout_fix',title:'Verify a checkout fix',
+  description:'Check an observed checkout regression against a fixed reference before and after a change. Use only stripped inputs. No file, network or payment access.',
+  inputSchema:{type:'object',additionalProperties:false,required:['platform','expected','before','after'],
+    properties:{platform:{type:'string',enum:platforms},
+      expected:{type:'object',description:'Independent reference. Use the platform projection in KIT.md.'},
+      before:{type:'object',description:'Original failing observation.'},
+      after:{type:'object',description:'Retest for the same conditions.'}}},
+  annotations:tool.annotations
+};
 let state='new';
 function reply(id,result){process.stdout.write(JSON.stringify({jsonrpc:'2.0',id,result})+'\n')}
 function error(id,code,message){process.stdout.write(JSON.stringify({jsonrpc:'2.0',id,error:{code,message}})+'\n')}
@@ -84,12 +95,17 @@ function handle(line){
   if(method==='initialize'&&state==='new'){
     if(typeof params?.protocolVersion!=='string')return error(id,-32602,'Protocol version required');
     state='starting';
-    return reply(id,{protocolVersion:version,capabilities:{tools:{listChanged:false}},serverInfo:{name:'cartparity',version:'0.10.0'}});
+    return reply(id,{protocolVersion:version,capabilities:{tools:{listChanged:false}},serverInfo:{name:'cartparity',version:'0.11.0'}});
   }
   if(state!=='ready')return error(id,-32002,'Initialize first');
-  if(method==='tools/list')return reply(id,{tools:[tool,gate,labTool,handoffTool,journeyTool,...regressionTools]});
+  if(method==='tools/list')return reply(id,{tools:[tool,gate,labTool,handoffTool,journeyTool,...regressionTools,fixTool]});
   if(method!=='tools/call')return error(id,-32601,'Unknown method');
   const args=params?.arguments;
+  if(params?.name===fixTool.name){
+    const r=verifyFix(args);
+    if(!r.platform)return error(id,-32602,'Expected a known platform and three stripped observations');
+    return reply(id,{structuredContent:r,content:[{type:'text',text:JSON.stringify(r)}],isError:false});
+  }
   if(regressionTools.some(t=>t.name===params?.name)){
     const result=regression(params.name,args??(args===undefined?{}:null));
     if(!result)return error(id,-32602,'Use the documented arguments only');

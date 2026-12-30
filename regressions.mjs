@@ -75,8 +75,8 @@ export function reproduce(id){
 export function report(id){
   const {title,step,want,actual,diagnosis}=reproduce(id);
   const fields=actual.changes?.map(c=>c.field).join(', ')||actual.field||'none';
-  return ['## '+title,'Synthetic replay with CartParity 0.10.0. No live store tested.',
-    '1. Run `npx cartparity@0.10.0 reproduce '+id+'`.','2. '+step,
+  return ['## '+title,'Synthetic replay with CartParity 0.11.0. No live store tested.',
+    '1. Run `npx cartparity@0.11.0 reproduce '+id+'`.','2. '+step,
     'Expected detector result **'+want+'**. Observed **'+actual.verdict+'**.',
     'Affected fields or review point — '+fields+'.',diagnosis,
     'For an upstream report, replace this simulation with independently verified versions, steps and observations.'].join('\n\n');

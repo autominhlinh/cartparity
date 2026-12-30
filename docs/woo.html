@@ -20,15 +20,15 @@
 <output id="note" aria-live="polite">DIFF · The API still matches the quote. On screen the missing discount and free shipping cancel each other out.</output>
 <h2>Reproduce it in your own test project</h2>
 <p>The first command needs only Node 22 or later. It runs three controls. The second creates a new folder with a Playwright test. No store account needed.</p>
-<pre>npx cartparity@0.10.0 demo
-npx cartparity@0.10.0 init playwright
+<pre>npx cartparity@0.11.0 demo
+npx cartparity@0.11.0 init playwright
 cd cartparity-playwright
 npm install --ignore-scripts
 npx playwright install chromium
 npx cartparity doctor
 npm test</pre>
-<p><a href="https://github.com/autominhlinh/cartparity/blob/v0.10.0/WOO.md">Connect a disposable WooCommerce shop</a> or <a href="https://github.com/autominhlinh/cartparity/issues">report a technical problem</a> with a fictional example.</p>
-</main><footer><span>CartParity 0.10.0 · Illustrated examples · No data collected by this demo</span><a href="https://github.com/autominhlinh/cartparity">Source on GitHub</a></footer>
+<p><a href="https://github.com/autominhlinh/cartparity/blob/v0.11.0/WOO.md">Connect a disposable WooCommerce shop</a> or <a href="https://github.com/autominhlinh/cartparity/issues">report a technical problem</a> with a fictional example.</p>
+</main><footer><span>CartParity 0.11.0 · Illustrated examples · No data collected by this demo</span><a href="https://github.com/autominhlinh/cartparity">Source on GitHub</a></footer>
 <script>
 const buttons=[...document.querySelectorAll('button')];
 const text=[document.querySelector('#note').textContent,'MATCH · The shopper sees the promised discount and shipping charge. This is a cart check only.','REVIEW · A hidden row cannot prove the price of delivery. Wait for the cart to settle and check again.'];

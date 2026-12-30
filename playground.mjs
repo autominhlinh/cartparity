@@ -36,7 +36,7 @@ function exportTest(id){
   mkdirSync(dir,{mode:0o700});
   function write(path,s){writeFileSync(join(dir,path),s,{flag:'wx',mode:0o600})}
   write('package.json',JSON.stringify({private:true,type:'module',scripts:{test:'playwright test regression.spec.mjs'},
-    devDependencies:{cartparity:'0.10.0','@playwright/test':versions['@playwright/test']}},null,2)+'\n');
+    devDependencies:{cartparity:'0.11.0','@playwright/test':versions['@playwright/test']}},null,2)+'\n');
   write('fixture.json',JSON.stringify({expected,observed},null,2)+'\n');
   write('regression.spec.mjs',spec(id));
   write('report.md',report(id)+'\n');
@@ -46,7 +46,7 @@ function exportTest(id){
 <main><small>CartParity · Synthetic replay</small><h1>${title}</h1><p>${diagnosis}</p><pre>${JSON.stringify(actual,null,2)}</pre>
 <p>This result describes the included fixture only. Stop before checkout.</p></main></html>`);
   write('replay.yml',workflow);
-  write('README.md','# '+title+'\n\nRun `npm install --ignore-scripts`, then `npm test`. This Playwright Test spec compares a synthetic pair in Node. It needs no browser. Keep fixture.json fixed for this control. A passing test can mean an intentional difference was detected.\n\nFor CI, use this folder as your project root. Commit package-lock.json and move replay.yml to .github/workflows/replay.yml after review. Keep private reports and test-results out of Git. Run `npx cartparity@0.10.0 playground` separately for the actual WooCommerce test.\n');
+  write('README.md','# '+title+'\n\nRun `npm install --ignore-scripts`, then `npm test`. This Playwright Test spec compares a synthetic pair in Node. It needs no browser. Keep fixture.json fixed for this control. A passing test can mean an intentional difference was detected.\n\nFor CI, use this folder as your project root. Commit package-lock.json and move replay.yml to .github/workflows/replay.yml after review. Keep private reports and test-results out of Git. Run `npx cartparity@0.11.0 playground` separately for the actual WooCommerce test.\n');
   console.log('Created '+dir+'. Read README.md before installing dependencies.');
 }
 

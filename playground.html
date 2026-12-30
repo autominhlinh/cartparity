@@ -91,7 +91,7 @@ function draw(){
    a.verdict==='REVIEW'?'Check '+a.field+' before comparing amounts.':'Changed fields — '+a.changes.map(c=>c.field).join(', ')+'.';
  el('detail').textContent='Expected detector result '+r.want+' · Exit '+a.exitCode;
  el('report').textContent=report(r.id);
- el('commands').textContent='npx cartparity@0.10.0 reproduce '+r.id+'\nnpx cartparity@0.10.0 export playwright '+r.id;
+ el('commands').textContent='npx cartparity@0.11.0 reproduce '+r.id+'\nnpx cartparity@0.11.0 export playwright '+r.id;
 }
 menu.onchange=draw;
 el('next').onclick=()=>{menu.selectedIndex=(menu.selectedIndex+1)%menu.length;draw()};

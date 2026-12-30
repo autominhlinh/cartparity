@@ -1,3 +1,10 @@
+# 0.11.0
+
+- Identify likely storefronts and test runners with `doctor --json`. Preview, create and undo six independent test starters.
+- Check the original failure and the retest against one reference with `verify-fix`, the typed kit API and the read-only `verify_checkout_fix` MCP tool.
+- Keep amounts local in an offline HTML report or use the redacted JSON and CI outputs. [Try the $95 example](https://autominhlinh.github.io/cartparity/kit.html).
+- Preserve the existing Playwright and QIT setup commands. Merchant lab and downstream test dependencies remain pinned independently.
+
 # 0.10.0
 
 - Explore 30 synthetic checkout regressions and export a fixture with a Playwright Test spec, HTML report, issue notes and optional CI workflow.

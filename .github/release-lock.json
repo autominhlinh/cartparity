@@ -1,14 +1,14 @@
 {
   "sha256": {
-    "SHA256SUMS.txt": "88601800fbb5ae7f5ca3c0dbf892edec05f0a74c62f3539fab9bd6c739f9e7b8",
-    "cartparity-0.10.0-safety.html": "da05ec50b04efb28dff866c86fb70ce81b42fddaba5d64f6680b98d3b261754e",
-    "cartparity-0.10.0-storefront.html": "65b39959080c0306ecf8e8072f81207118cb380056251393581b301263b4621a",
-    "cartparity-0.10.0.html": "3392729c6a704a044fe98482b468761d891babf86697430f9e0d12162a28e343",
-    "cartparity-0.10.0.mcpb": "fbf20fc1f26510a84d5efd7e54b52933a7f59ebd8e3de248e2bc874e2e560cfc",
-    "cartparity-0.10.0.tgz": "5852358045a2f0b23b4331aeca9b39e5893603af7d3e494ec781797cc19e3140",
-    "cartparity-0.10.0.zip": "0124e92b65d515b8072ae5b9c20ca57cfe5224cc47b437b1c6e12d3f7dec82de",
-    "cartparity-checkout-0.10.0.zip": "130b6900b6b4edfd2295bab62496a48a745be972b9ec1e8bd4b8373a0cbec97c",
-    "server.json": "0c128a679c0ae6ec2a765fa6ed72973473481d8660981f42ed2d097d9aadc3b6"
+    "SHA256SUMS.txt": "f915a0eab5f624346b05e566863ae97ee9d76e39eaccd2ceba6cdb3b4188c9dc",
+    "cartparity-0.11.0-safety.html": "34126406de75974b891ebf3ffc8c22b86b6852ae5791d62c146c924ab5d9d2e4",
+    "cartparity-0.11.0-storefront.html": "4234a34721045dfb25770cbd280e52e4f6a4712e94806e4d940873cf138dd5fe",
+    "cartparity-0.11.0.html": "739892210f91b9d083af2336c29a21614f64bb377fcafaf0c0b17ea38b01c0a8",
+    "cartparity-0.11.0.mcpb": "25d0195b36b1cac436cc5340fcd976ec519bb8f867cec5c2ad50e2f96606acb1",
+    "cartparity-0.11.0.tgz": "7af732c189c49079db9d34bf7313a9caefe6e43fa8180de6db08839cfcdf61df",
+    "cartparity-0.11.0.zip": "ac87c929926887f0c851a484f4a7c84b617f962971855418826d825934aa0404",
+    "cartparity-checkout-0.11.0.zip": "4e7d308160582cf355e8faa47bdb6f1a3d73d39935d746ce40813f6a99dbe9ff",
+    "server.json": "ffa060746fe1aa8a591809c2bb673f2e3bc5febd3e833087520b4698c7bba67a"
   },
-  "tag": "v0.10.0"
+  "tag": "v0.11.0"
 }

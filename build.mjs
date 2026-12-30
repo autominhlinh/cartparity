@@ -36,3 +36,9 @@ for(const [index,name] of ['journey','stable'].entries()){
 const regressionCode=['core.mjs','regressions.mjs']
   .map(f=>read(f).replace(/^import .*?;/gm,'').replace(/^export /gm,'')).join('\n');
 writeFileSync(new URL('playground.html',dir),read('playground.html').replace('/*REGRESSION*/',()=>regressionCode));
+
+import {sample} from './kit.mjs';
+import {renderReport} from './kit-report.mjs';
+const demo=sample('quote');
+demo.after=structuredClone(demo.before);
+writeFileSync(new URL('kit.html',dir),renderReport(demo,true));

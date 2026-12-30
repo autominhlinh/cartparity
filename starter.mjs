@@ -1,5 +1,4 @@
 import {mkdirSync,writeFileSync} from 'node:fs';
-import {createRequire} from 'node:module';
 import {resolve} from 'node:path';
 import {journeyCases} from './journey-demo.mjs';
 import {checkJourney} from './journey.mjs';
@@ -102,7 +101,7 @@ function create(target) {
   if (!['qit','playwright'].includes(target)) throw Error();
   const qit=target==='qit';
   const dir='cartparity-'+target;
-  const deps={'cartparity':'0.10.0','@playwright/test':'1.64.0'};
+  const deps={'cartparity':'0.11.0','@playwright/test':'1.64.0'};
   const reporter=[['list']];
   if (qit) {
     deps['playwright-ctrf-json-reporter']='0.4.0';
@@ -132,16 +131,6 @@ function create(target) {
 }
 
 export function start(args) {
-  if (args.length===1 && args[0]==='doctor') {
-    const req=createRequire(resolve('cartparity-check.cjs'));
-    const has=id=>{try {req.resolve(id);return true} catch {return false}};
-    const runtime=Number(process.versions.node.split('.')[0])>=22;
-    console.log('Node '+process.versions.node+' · '+(runtime?'OK':'use Node 22 or newer'));
-    for (const id of ['cartparity/woo','@playwright/test','playwright-ctrf-json-reporter'])
-      console.log(id+' · '+(has(id)?'resolvable':'missing')+(id.includes('ctrf')?' (QIT only)':''));
-    console.log('Offline demo needs only Node. Browser and shop availability are untested.');
-    return runtime && has('cartparity/woo') && has('@playwright/test') ? 0 : 2;
-  }
   if (args.length===1 && args[0]==='demo') {
     const [lost,stable,hidden]=journeyCases();
     const outcomes=[stable,lost,hidden].map(({label,steps,expected})=>{

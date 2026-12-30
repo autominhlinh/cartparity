@@ -1,8 +1,22 @@
 # CartParity
 
+**Catch checkout changes that a total-only test misses.** [Try a $95 cart](https://autominhlinh.github.io/cartparity/kit.html) or [verify a fix in your project](KIT.md).
+
+A shopper loses $5 in discounts and gets $5 off shipping. The total stays the same. Keep the original promise, reproduce the failure and check the retest against that same promise.
+
+```sh
+npx cartparity@0.11.0 doctor
+npx cartparity@0.11.0 init quote
+npx cartparity@0.11.0 verify-fix cartparity-quote/evidence.json --html report.html
+```
+
+Use Node 22+ and a fresh folder. Doctor may return 2 in an empty folder. The supplied example should return MATCH. Replace `quote` with `medusa`, `saleor`, `vendure`, `hydrogen` or `woocommerce` for a specific test. Preview with `init saleor --dry-run`. The starters use invented observations. For real coverage connect your own test helper as shown in the [guide](KIT.md).
+
+## Explore a checkout
+
 **[Try the cart regression playground](https://autominhlinh.github.io/cartparity/playground.html)** · 30 offline cases. Remove a cup, check the coupon, and keep the failing condition as a Playwright test. [Run the same shopping steps in a disposable WooCommerce shop](PLAYGROUND.md).
 
-`npx cartparity@0.10.0 reproduce coupon-threshold` deliberately returns DIFF (exit 1). Export it with `npx cartparity@0.10.0 export playwright`.
+`npx cartparity@0.11.0 reproduce coupon-threshold` deliberately returns DIFF (exit 1). Export it with `npx cartparity@0.11.0 export playwright`.
 
 **[Both carts cost $30. Where did the coupon go?](https://autominhlinh.github.io/cartparity/woo.html)** See how free shipping can conceal a missing discount. Compare the agreed price with the Store API and the Cart Block independently.
 
@@ -10,9 +24,9 @@
 
 [Reproduce three storefront bugs in the Merchant Compatibility Lab](examples/merchants/README.md). Trace a double minus in Vendure, a missing free price in Medusa and a 100-fold currency mismatch in Saleor.
 
-Run `npx cartparity@0.10.0 demo` with Node 22 or later. Expect one match and two intentional differences. No store, source checkout or account needed.
+Run `npx cartparity@0.11.0 demo` with Node 22 or later. Expect one match and two intentional differences. No store, source checkout or account needed.
 
-[Start a Playwright test](WOO.md) with `npx cartparity@0.10.0 init playwright`. The [local QIT starter](WOO.md#prepare-a-local-qit-test-package) needs a disposable WooCommerce shop.
+[Start a Playwright test](WOO.md) with `npx cartparity@0.11.0 init playwright`. The [local QIT starter](WOO.md#prepare-a-local-qit-test-package) needs a disposable WooCommerce shop.
 
 **[Where did the coupon go?](https://autominhlinh.github.io/cartparity/journey.html)** A buyer accepts $30, sees $33 after entering contact details, then sees $30 again. [Trace the first change](JOURNEY.md) with Playwright, the CLI, an Action or a read-only MCP tool. Try `node cli.mjs journey docs/journey.json` from this checkout. Exit 1 is the expected result.
 
@@ -35,7 +49,7 @@ A store and a shopping agent both quote **$13**. One has a $5 service fee and a 
 To try the scripted examples in an empty project, use Node.js 22 or later.
 
 ```sh
-npm install cartparity@0.10.0
+npm install cartparity@0.11.0
 npx --offline cartparity lab benchmark
 ```
 
@@ -49,15 +63,15 @@ Switch the cup from blue to red. The total stays at $27. CartParity flags the su
 
 Use `cartparity --preflight first.json current.json` for fresh snapshots. The same check runs in the GitHub Action and the read-only MCP tool `check_checkout_changes`. No result authorizes payment.
 
-## Test a checkout in 0.10.0
+## Test a checkout in 0.11.0
 
 [Read a WooCommerce cart, call the MCP server or add a CI check](INTEGRATIONS.md). The classic cart trial covers a guest basket before and after a coupon. An independent storefront integration is still needed to validate other configurations.
 
-[Download the release](https://github.com/autominhlinh/cartparity/releases/tag/v0.10.0) or use the browser. The local server and CLI require Node 22 or later. No global configuration is needed.
+[Download the release](https://github.com/autominhlinh/cartparity/releases/tag/v0.11.0) or use the browser. The local server and CLI require Node 22 or later. No global configuration is needed.
 
-[Read the coupon field note](https://autominhlinh.github.io/cartparity/discount.html) · [Agent Skill](skills/cartparity-checkout/SKILL.md) · [MCP bundle](https://github.com/autominhlinh/cartparity/releases/download/v0.10.0/cartparity-0.10.0.mcpb)
+[Read the coupon field note](https://autominhlinh.github.io/cartparity/discount.html) · [Agent Skill](skills/cartparity-checkout/SKILL.md) · [MCP bundle](https://github.com/autominhlinh/cartparity/releases/download/v0.11.0/cartparity-0.11.0.mcpb)
 
-The checkout skill includes its own two fixtures and a local comparison script. It works with Node 22+ and needs no server. The MCP bundle offers five read-only tools for comparing quotes, checking changes, practicing checkout, verifying a cart handoff and tracing a checkout journey. Inspect the [manifest](manifest.json) before use.
+The checkout skill includes its own two fixtures and a local comparison script. It works with Node 22+ and needs no server. The MCP bundle includes eleven read-only tools, including `verify_checkout_fix` for a three-way retest. Inspect the [manifest](manifest.json) before use.
 
 ## Use it offline
 

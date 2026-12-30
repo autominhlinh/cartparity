@@ -9,10 +9,10 @@ A shopper removes one of two cups. Does the discount disappear with it? Start wi
 With Node 22 or later, run these separately. After installing the package, the replay needs no network.
 
 ```sh
-npx cartparity@0.10.0 cases
-npx cartparity@0.10.0 reproduce coupon-boundary
-npx cartparity@0.10.0 reproduce coupon-threshold
-npx cartparity@0.10.0 reproduce update-loading
+npx cartparity@0.11.0 cases
+npx cartparity@0.11.0 reproduce coupon-boundary
+npx cartparity@0.11.0 reproduce coupon-threshold
+npx cartparity@0.11.0 reproduce update-loading
 ```
 
 The first replay returns MATCH (0). Two cups cost $30, the discount removes $3 and shipping adds $3. The second replay deliberately preserves a discount after the subtotal drops below $30. It returns DIFF (1) for a $15 charge instead of $18. The last replay omits the total and returns REVIEW (2). A missing total cannot be compared. A bad command can also exit 2. Check for a structured result before interpreting the exit status.
@@ -24,7 +24,7 @@ The 30 cases cover seven coupon decisions, five delivery cases, five tax and rou
 Run this from a trusted directory. Export refuses to reuse a folder.
 
 ```sh
-npx cartparity@0.10.0 export playwright coupon-threshold
+npx cartparity@0.11.0 export playwright coupon-threshold
 cd cartparity-coupon-threshold
 npm install --ignore-scripts
 npm test
@@ -36,7 +36,7 @@ To run in GitHub Actions, use the generated folder as a new project root, review
 
 ## Check a real Cart Block in a temporary shop
 
-Run `npx cartparity@0.10.0 playground` with Node 24, its bundled npm, and either Google Chrome or the Chromium build for Playwright 1.64.0. Expect downloads and a few minutes of startup. This optional command installs @wp-playground/cli 3.1.73 and @playwright/test 1.64.0 in a temporary directory with npm lifecycle scripts disabled. Transitive package versions may vary. It downloads WordPress 7.2 and WooCommerce 11.4.1. Playground uses one PHP worker for this serial test. Low worker counts may cause lock contention. The command stops on a timeout. A first run requires network access and disk space. npm and Playground may retain download caches.
+Run `npx cartparity@0.11.0 playground` with Node 24, its bundled npm, and either Google Chrome or the Chromium build for Playwright 1.64.0. Expect downloads and a few minutes of startup. This optional command installs @wp-playground/cli 3.1.73 and @playwright/test 1.64.0 in a temporary directory with npm lifecycle scripts disabled. Transitive package versions may vary. It downloads WordPress 7.2 and WooCommerce 11.4.1. Playground uses one PHP worker for this serial test. Low worker counts may cause lock contention. The command stops on a timeout. A first run requires network access and disk space. npm and Playground may retain download caches.
 
 The external runtimes have their own licenses, including [WordPress Playground](https://github.com/WordPress/wordpress-playground) (GPL-2.0-or-later) and [Playwright](https://github.com/microsoft/playwright) (Apache-2.0). They are downloaded separately.
 

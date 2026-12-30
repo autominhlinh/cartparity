@@ -33,6 +33,7 @@ jobs:
       - run: node starter-test.mjs
       - run: node woo-test.mjs
       - run: node playground-test.mjs
+      - run: node kit-test.mjs
       - name: Check an unchanged journey
         uses: ./
         with:

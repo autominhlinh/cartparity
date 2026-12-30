@@ -2,7 +2,7 @@
   "manifest_version": "0.3",
   "name": "cartparity",
   "display_name": "CartParity",
-  "version": "0.10.0",
+  "version": "0.11.0",
   "description": "Compare stripped checkout quotes and flag hidden fees, discounts and incomplete evidence.",
   "author": {
     "name": "CartParity contributors",
@@ -13,7 +13,7 @@
     "url": "https://github.com/autominhlinh/cartparity.git"
   },
   "homepage": "https://autominhlinh.github.io/cartparity/",
-  "documentation": "https://github.com/autominhlinh/cartparity/blob/v0.10.0/PLAYGROUND.md",
+  "documentation": "https://github.com/autominhlinh/cartparity/blob/v0.11.0/KIT.md",
   "support": "https://github.com/autominhlinh/cartparity/issues",
   "license": "MIT",
   "server": {
@@ -66,6 +66,10 @@
     {
       "name": "export_regression_test",
       "description": "Return Playwright Test source and a synthetic fixture. No files are written."
+    },
+    {
+      "name": "verify_checkout_fix",
+      "description": "Check an observed checkout regression against a fixed reference before and after a change. Use only stripped inputs. No file, network or payment access."
     }
   ],
   "compatibility": {

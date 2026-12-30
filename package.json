@@ -1,6 +1,6 @@
 {
   "name": "cartparity",
-  "version": "0.10.0",
+  "version": "0.11.0",
   "type": "module",
   "license": "MIT",
   "description": "Compare anonymized checkout quotes offline",
@@ -54,10 +54,14 @@
     "./woo": {
       "types": "./woo.d.mts",
       "default": "./woo.mjs"
+    },
+    "./kit": {
+      "types": "./kit.d.mts",
+      "default": "./kit.mjs"
     }
   },
   "scripts": {
-    "test": "node test.mjs && node verify.mjs && node blocks-test.mjs && node safety-test.mjs && node shop-test.mjs && node handoff-test.mjs && node compatibility-test.mjs && node journey-test.mjs && node starter-test.mjs && node woo-test.mjs && node playground-test.mjs",
+    "test": "node test.mjs && node verify.mjs && node blocks-test.mjs && node safety-test.mjs && node shop-test.mjs && node handoff-test.mjs && node compatibility-test.mjs && node journey-test.mjs && node starter-test.mjs && node woo-test.mjs && node playground-test.mjs && node kit-test.mjs",
     "build": "node build.mjs"
   },
   "files": [
@@ -93,7 +97,8 @@
     "WOO.md",
     "examples",
     "PLAYGROUND.md",
-    "playground.html"
+    "playground.html",
+    "KIT.md"
   ],
   "repository": {
     "type": "git",

@@ -1,5 +1,7 @@
 # Give a shopping agent a stop rule
 
+For a code change start with [Verify a checkout fix](KIT.md). Use doctor locally, compare the same input before and after, and pass stripped observations to `verify_checkout_fix`. A matching retest alone cannot prove the original failure.
+
 An agent ordered two blue cups, one red cup and two lids. Swapping the cup counts preserves the price. Try that mistake before giving an agent access to a test store.
 
 ## A two-minute rehearsal
@@ -39,7 +41,7 @@ Read `result.structuredContent`. On a protocol error, a missing result or confli
 
 ## Continuous integration
 
-The repository's read-only [checks workflow](https://github.com/autominhlinh/cartparity/blob/v0.10.0/.github/workflows/checks.yml) exercises Node 22 and 24. The integration test checks all four examples through the CLI, Action entry point and a fresh stdio server. For an existing trusted runner with this revision checked out, use these steps.
+The repository's read-only [checks workflow](https://github.com/autominhlinh/cartparity/blob/v0.11.0/.github/workflows/checks.yml) exercises Node 22 and 24. The integration test checks all four examples through the CLI, Action entry point and a fresh stdio server. For an existing trusted runner with this revision checked out, use these steps.
 
 ```yaml
 - run: node agent-kit.mjs verify
