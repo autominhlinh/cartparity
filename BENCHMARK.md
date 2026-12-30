@@ -24,7 +24,7 @@ A small custom suite is sufficient for one stable normalized format. The reusabl
 ### Reproduce
 
 1. Run `node test.mjs` for CLI, projections, malformed inputs and symmetry checks. The generated offset tests reuse one pattern.
-2. Run `python browser.py` using the [setup instructions](README.md). It reads the cells for the two equality baselines separately from the decision. It also exercises local import and export, keyboard operation, failed input and recovery.
+2. Run `python browser.py` using the [setup instructions](#run-both-checks). It reads the cells for the two equality baselines separately from the decision. It also exercises local import and export, keyboard operation, failed input and recovery.
 3. In a disposable checkout install `playwright-core@1.56.1` locally with scripts disabled. Set CHROME_BIN. Run `node locator-trial.mjs`. Both paths read the same two test elements. The handwritten baseline checks integer fields, reconciliation, matching context, matching lines and amount equality. It assumes a fixed field order and normalized inputs. The additional projection trial only exercises the adapter.
 
 The original local run used Node 24.18.0, Chrome 159.0.8154.113 and Python Playwright 1.51.0 on Windows. Each browser used an isolated profile offline. Tool authoring times were not independently measured. Treat the next real integration as an experiment and compare setup time, missing data and maintenance cost against a hand-written test.
@@ -112,3 +112,121 @@ One local run on Chrome 159.0.8154.113 and Node 24.18.0. The handwritten asserti
 Both readers need visible markers, an independent expected receipt and known presentation formats. The handwritten function takes 27 lines in the script. The CartParity call takes 4 lines **plus** a product and label map and the library. The line counts exclude fixture construction. They measure integration code here, not engineering hours.
 
 Changing a wrapper or reordering the rows required zero edits to either reader. Supporting the alternative subtotal required one alias in the policy and one mapping in the custom assertion. Neither reader guessed the meaning of an unfamiliar label. Both need a maintainer to check it before adding a mapping. There is no evidence here of faster setup or cheaper repairs across unrelated stores. Native WooCommerce controls and the limits of the UCP projection are documented [separately](COMPATIBILITY.md).
+
+## Same cart, two formats
+
+For a single $95 checkout, a short test is enough. The second input format is where the trade-off starts. In the quote fixture, shipping is the integer `500`. In the WooCommerce projection, it is the string `"500"` inside `totals.total_shipping`. Both mean $5 here.
+
+On 30 December 2026 we ran six synthetic conditions twice, first with a quote and then with a stripped WooCommerce candidate against the same quote. The handwritten check covered this one USD basket, its delivery method, SKU, quantity and six amounts. Both checks agreed on every condition.
+
+| Change | Total only | Handwritten | CartParity |
+| --- | --- | --- | --- |
+| None | MATCH | MATCH | MATCH |
+| Free shipping offsets $5 less discount | MATCH | DIFF | DIFF |
+| Missing tax | MATCH | REVIEW | REVIEW |
+| Pickup replaces shipping | MATCH | REVIEW | REVIEW |
+| Another size at the same price | MATCH | REVIEW | REVIEW |
+| Fee and total rise one cent | DIFF | DIFF | DIFF |
+
+The direct check needed six field mappings and numeric conversion for the second format. CartParity already accepts both projections. Both approaches still need someone to verify the input, the reference and the context. The code below deliberately supports only these fixtures. Do not use its numeric conversion to validate arbitrary input.
+
+### Run both checks
+
+From this checkout on Node.js 22 or newer, save this as a temporary `.mjs` file beside `core.mjs` and run it with Node.
+
+```js
+import assert from 'node:assert/strict'
+import { compare } from './core.mjs'
+import { sample } from './kit.mjs'
+
+const ref = sample('quote').expected
+const keys = ['items', 'shipping', 'fee', 'discount', 'tax', 'total']
+const fields = ['total_items', 'total_shipping', 'total_fees', 'total_discount', 'total_tax', 'total_price']
+
+function direct(q) {
+  const lines = q.lines ?? q.items
+  if (q.context.delivery !== 'ground' || lines.length !== 1 ||
+      lines[0].sku !== 'demo' || lines[0].quantity !== 1) return 'REVIEW'
+  const amounts = q.values ?? Object.fromEntries(keys.map((key, i) => [key, Number(q.totals[fields[i]])]))
+  if (keys.some(key => !Number.isSafeInteger(amounts[key]))) return 'REVIEW'
+  return keys.every(key => amounts[key] === ref.values[key]) ? 'MATCH' : 'DIFF'
+}
+
+for (const format of ['quote', 'woocommerce']) {
+  for (const [change, expected] of [
+    [q => {}, 'MATCH'],
+    [q => Object.assign(q.values, {shipping: 0, discount: 500}), 'DIFF'],
+    [q => delete q.values.tax, 'REVIEW'],
+    [q => { q.context.delivery = 'pickup' }, 'REVIEW'],
+    [q => { q.lines[0].sku = 'demo-large' }, 'REVIEW'],
+    [q => Object.assign(q.values, {fee: 1, total: 9501}), 'DIFF']
+  ]) {
+    const q = structuredClone(ref)
+    change(q)
+    const candidate = sample(format).expected
+    if (format === 'woocommerce') {
+      candidate.items = q.lines
+      candidate.context = q.context
+      keys.forEach((key, i) => {
+        if (key in q.values) candidate.totals[fields[i]] = String(q.values[key])
+        else delete candidate.totals[fields[i]]
+      })
+    } else Object.assign(candidate, q)
+    assert.equal(direct(candidate), expected)
+    assert.equal(compare(ref, candidate).verdict, expected)
+  }
+  console.log(format, '6 checks agree')
+}
+```
+
+In the maintainer run with AI assistance on Node 24.18.0, the direct comparison took about 0.013 ms per batch of 12, versus 0.144 ms for the library. These medians cover 21 groups of 100 batches with inputs prepared in advance. The library performs additional validation. The example above reproduces the decisions only. Neither this timing nor the number of mappings measures developer time.
+
+For browser checks, install Python Playwright in an isolated environment and set `CHROME_BIN` to a Chromium executable or install Playwright's Chromium. Run `python browser.py` with assertions enabled. To retain results, set `CARTPARITY_RESULTS` to a new empty output directory outside the checkout.
+
+[Check the $95 retest](KIT.md) · [Practice store](STORE.md) · [Preflight](SAFETY.md) · [Checkout journey](JOURNEY.md) · [Merchant lab](examples/merchants/README.md) · [Offline playground](PLAYGROUND.md)
+
+## Use it offline
+
+Download [index.html](https://raw.githubusercontent.com/autominhlinh/cartparity/main/docs/index.html) with **Save link as** and open the file locally. All the code is inside. No extension or account is needed. The hosted page makes a normal request to GitHub Pages when opened. The comparison runs in your tab. The app has no analytics, upload endpoint or persistent storage.
+
+- **Enter amounts** lets you transcribe two receipts. Use the same products, delivery service, offer rules, buyer class, tax region and time window. Enter a positive discount and the actual payable amount. Confirm the conditions before comparing.
+- **Import JSON** accepts two local projections. Try [store.json](docs/store.json) and [agent.json](docs/agent.json). Remove customer and order information before preparing a quote. Keep real data out of issues, CI and screenshots.
+- **Download result** saves only the decision and relevant differences. The amounts themselves may still be confidential.
+
+## Run the CLI
+
+With Node.js 22 or later, clone or unzip this project and run the following from its directory. No runtime dependencies are needed.
+
+```sh
+node cli.mjs docs/store.json docs/agent.json
+```
+
+The sample intentionally exits **1**. Change the second path to `docs/store.json` for an identical pair.
+
+| Exit | Decision | Next step |
+| --- | --- | --- |
+| 0 | MATCH | The six amounts agree in the supplied context. |
+| 1 | DIFF | Inspect changed lines, including offsetting differences. |
+| 2 | REVIEW | Fix the input or obtain equivalent quotes. |
+
+No verdict approves an order. Two sources can agree and both be wrong.
+
+## Integrate with a test or an agent
+
+Use the pinned npm package in the [starter guide](KIT.md), or run `npm pack --ignore-scripts` in this checkout to test local changes. The package includes TypeScript declarations. The same functions are available directly from `core.mjs` and `playwright.mjs` in this checkout.
+
+```ts
+import {compare, parseQuote, type Result} from 'cartparity';
+import {compareLocators} from 'cartparity/playwright';
+
+const result: Result = compare(parseQuote(storeText), parseQuote(agentText));
+if (result.verdict === 'DIFF') console.table(result.changes);
+
+// Each test element contains only one stripped quote as JSON text.
+const current = await compareLocators(
+  page.getByTestId('store-quote'), page.getByTestId('agent-quote')
+);
+expect(current.verdict).toBe('MATCH');
+```
+
+Catch parser exceptions as REVIEW. Use only trusted local fixture paths and test selectors. Never let an agent submit payment based on a comparison.
