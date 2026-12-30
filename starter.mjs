@@ -102,7 +102,7 @@ function create(target) {
   if (!['qit','playwright'].includes(target)) throw Error();
   const qit=target==='qit';
   const dir='cartparity-'+target;
-  const deps={'cartparity':'0.9.0','@playwright/test':'1.64.0'};
+  const deps={'cartparity':'0.10.0','@playwright/test':'1.64.0'};
   const reporter=[['list']];
   if (qit) {
     deps['playwright-ctrf-json-reporter']='0.4.0';

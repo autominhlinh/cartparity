@@ -9,7 +9,7 @@ The exercise covers six invented products, two colors each, a single product lin
 Use Node 22 or later in an empty project. The CLI, skill script and MCP server run locally. The browser version needs no install.
 
 ```sh
-npm install cartparity@0.9.0
+npm install cartparity@0.10.0
 npx --offline cartparity lab catalog
 npx --offline cartparity lab benchmark
 ```

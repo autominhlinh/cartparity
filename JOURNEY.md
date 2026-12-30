@@ -2,14 +2,14 @@
 
 A shopper agrees to $30. They enter their contact details and the price jumps to $33. By the time they reach the final screen it is $30 again. What did the shopper see in between?
 
-[Replay the checkout](https://autominhlinh.github.io/cartparity/journey.html) or run these commands from the 0.9.0 source or extracted distribution with Node 22+.
+[Replay the checkout](https://autominhlinh.github.io/cartparity/journey.html) or run these commands from the 0.10.0 source or extracted distribution with Node 22+.
 
 ```sh
 node cli.mjs journey docs/stable.json
 node cli.mjs journey docs/journey.json
 ```
 
-The first command exits 0. The second exits 1 with `first: 2`. Step two loses the coupon. Step three has `recovered: true`. A recovery never erases the earlier difference. The browser's **Save test JSON** button exports the selected fictional case for replay. With the published package, run `npx cartparity@0.9.0 journey checkout-1.json` on that download.
+The first command exits 0. The second exits 1 with `first: 2`. Step two loses the coupon. Step three has `recovered: true`. A recovery never erases the earlier difference. The browser's **Save test JSON** button exports the selected fictional case for replay. With the published package, run `npx cartparity@0.10.0 journey checkout-1.json` on that download.
 
 ## What to record
 
@@ -45,7 +45,7 @@ A journey cannot prove freshness, eligibility, the cause of a change or what hap
 
 To exercise the included page offline, install Playwright with Chromium in an isolated development checkout and run `node journey-test.mjs --browser`. This clicks all four steps in each of the 12 examples and compares the capture result with the displayed decision. Set `CHROME_BIN` to an existing Chromium executable if needed.
 
-Install `cartparity@0.9.0` in your test project. The helper accepts an existing page. It performs no navigation or network requests. In this example the test shop publishes one stripped snapshot in a test-only element after the checkout settles. Replace the selector and the contact update with your application's test controls.
+Install `cartparity@0.10.0` in your test project. The helper accepts an existing page. It performs no navigation or network requests. In this example the test shop publishes one stripped snapshot in a test-only element after the checkout settles. Replace the selector and the contact update with your application's test controls.
 
 ```js
 import { test, expect } from '@playwright/test';
@@ -75,7 +75,7 @@ Copy [the unchanged fixture](docs/stable.json) into your checkout under `fixture
 
 ```yaml
 - name: Catch checkout changes
-  uses: autominhlinh/cartparity@v0.9.0
+  uses: autominhlinh/cartparity@v0.10.0
   with:
     journey: fixtures/cart.json
 ```

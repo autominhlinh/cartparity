@@ -39,7 +39,7 @@ Read `result.structuredContent`. On a protocol error, a missing result or confli
 
 ## Continuous integration
 
-The repository's read-only [checks workflow](https://github.com/autominhlinh/cartparity/blob/v0.9.0/.github/workflows/checks.yml) exercises Node 22 and 24. The integration test checks all four examples through the CLI, Action entry point and a fresh stdio server. For an existing trusted runner with this revision checked out, use these steps.
+The repository's read-only [checks workflow](https://github.com/autominhlinh/cartparity/blob/v0.10.0/.github/workflows/checks.yml) exercises Node 22 and 24. The integration test checks all four examples through the CLI, Action entry point and a fresh stdio server. For an existing trusted runner with this revision checked out, use these steps.
 
 ```yaml
 - run: node agent-kit.mjs verify
@@ -53,3 +53,7 @@ Keep sessions and production data out of CI. Generating the three observations f
 Start from [a synthetic failure](WOO.md). Run `cartparity demo` first. Freeze the approved prices and fixture. In a disposable project, compare the same cart after each settled change. An API-only difference points to server-side calculation or mapping. A page-only difference calls for checking rendering, stale state and selectors. When both differ, inspect the shared input before suggesting a cause. These are leads, not diagnoses.
 
 Keep the report local. Return a single sentence with version, first failing step, surface, field names and the next check. If evidence is missing, request the missing observation. Never relax an assertion, substitute an API price for a hidden price, alter a coupon rule to force a pass, call a payment endpoint or deploy. Rerun both the failing scenario and a control on a test branch. Only the owner can approve changes to agreed prices.
+
+## Reproduce a cart change
+
+Use the [regression guide](PLAYGROUND.md) to check a known failure and its unchanged control. The store preparation tool returns instructions only. Keep guest sessions on the test machine.

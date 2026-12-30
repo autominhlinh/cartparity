@@ -38,6 +38,35 @@ const journeyTool={name:'check_checkout_journey',title:'Trace checkout changes',
       required:['id','amount'],additionalProperties:false}}},
     required:['step','event','settled','quote','coupons'],additionalProperties:false}}},
     required:['steps'],additionalProperties:false},annotations:tool.annotations};
+import {catalog,reproduce,report,spec} from './regressions.mjs';
+const regressionTools=[
+  ['list_regression_cases','List synthetic regression cases and expected outcomes.'],
+  ['prepare_test_store','Return the test store plan. No software is installed or started.'],
+  ['reproduce_cart_issue','Replay one synthetic case offline. This cannot establish an upstream bug.'],
+  ['compare_cart_evidence','Compare stripped local quotes only. Never send private data or payment information.'],
+  ['export_regression_test','Return Playwright Test source and a synthetic fixture. No files are written.']
+].map(([name,description],i)=>({name,description,annotations:tool.annotations,
+  inputSchema:i===3?tool.inputSchema:{type:'object',additionalProperties:false,
+    ...(i<2?{properties:{}}:{properties:{id:{type:'string',enum:catalog().map(c=>c.id)}},required:['id']})}}));
+
+function regression(name,args){
+  if(!args||typeof args!=='object'||Array.isArray(args))return;
+  const n=Object.keys(args).length;
+  if(n===0&&name==='list_regression_cases')return {cases:catalog()};
+  if(n===0&&name==='prepare_test_store')return {mode:'plan-only',
+    requires:['Node 22+ with bundled npm','Chrome or Playwright Chromium','Explicit permission for temporary downloads and a loopback server'],
+    command:'npx cartparity@0.10.0 playground',
+    expected:['One cup $18','Two cups $33','Apply pair3 $30','Reduce and reload $18','Separate tin $20.50'],
+    boundary:'Use only the built-in synthetic shop. Never pay.'};
+  if(n===2&&name==='compare_cart_evidence'&&Object.hasOwn(args,'store')&&Object.hasOwn(args,'agent'))
+    return compare(args.store,args.agent);
+  if(n!==1||!catalog().some(c=>c.id===args.id))return;
+  const replay=reproduce(args.id);
+  if(name==='reproduce_cart_issue')return replay;
+  if(name==='export_regression_test')return {source:spec(args.id),
+    fixture:{expected:replay.expected,observed:replay.observed},report:report(args.id),
+    command:'npx cartparity@0.10.0 export playwright '+args.id};
+}
 let state='new';
 function reply(id,result){process.stdout.write(JSON.stringify({jsonrpc:'2.0',id,result})+'\n')}
 function error(id,code,message){process.stdout.write(JSON.stringify({jsonrpc:'2.0',id,error:{code,message}})+'\n')}
@@ -55,12 +84,17 @@ function handle(line){
   if(method==='initialize'&&state==='new'){
     if(typeof params?.protocolVersion!=='string')return error(id,-32602,'Protocol version required');
     state='starting';
-    return reply(id,{protocolVersion:version,capabilities:{tools:{listChanged:false}},serverInfo:{name:'cartparity',version:'0.9.0'}});
+    return reply(id,{protocolVersion:version,capabilities:{tools:{listChanged:false}},serverInfo:{name:'cartparity',version:'0.10.0'}});
   }
   if(state!=='ready')return error(id,-32002,'Initialize first');
-  if(method==='tools/list')return reply(id,{tools:[tool,gate,labTool,handoffTool,journeyTool]});
+  if(method==='tools/list')return reply(id,{tools:[tool,gate,labTool,handoffTool,journeyTool,...regressionTools]});
   if(method!=='tools/call')return error(id,-32601,'Unknown method');
   const args=params?.arguments;
+  if(regressionTools.some(t=>t.name===params?.name)){
+    const result=regression(params.name,args??(args===undefined?{}:null));
+    if(!result)return error(id,-32602,'Use the documented arguments only');
+    return reply(id,{structuredContent:result,content:[{type:'text',text:JSON.stringify(result)}],isError:false});
+  }
   if(params?.name===journeyTool.name){
     const r=checkJourney(args);
     return reply(id,{structuredContent:r,content:[{type:'text',text:JSON.stringify(r)}],isError:false});

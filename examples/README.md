@@ -10,7 +10,7 @@ node examples/try.mjs
 
 This runs 17 WooCommerce and 20 flower shop controls with no account, network or installation. The cases include a wrong shipping tax and two price errors that cancel out. An unexpected decision exits nonzero. The browser and upstream server runs below are separate.
 
-For the npm package run `npm install --ignore-scripts --save-exact cartparity@0.9.0` in an empty project, then `node node_modules/cartparity/examples/try.mjs`. For a new browser test see [the WooCommerce starter](../WOO.md).
+For the npm package run `npm install --ignore-scripts --save-exact cartparity@0.10.0` in an empty project, then `node node_modules/cartparity/examples/try.mjs`. For a new browser test see [the WooCommerce starter](../WOO.md).
 
 ## WooCommerce and Playwright
 

@@ -7,8 +7,8 @@ A $30 cup ships for $3. The customer has a $3 coupon. The total is $30. Lose the
 Use Node 22 or newer in an empty directory. The first command runs three local controls. Expect MATCH, DIFF and DIFF. Exit 0 means all three controls behaved as expected. Downloading a package or browser needs network access.
 
 ```sh
-npx cartparity@0.9.0 demo
-npx cartparity@0.9.0 init playwright
+npx cartparity@0.10.0 demo
+npx cartparity@0.10.0 init playwright
 cd cartparity-playwright
 npm install --ignore-scripts
 npx playwright install chromium
@@ -57,7 +57,7 @@ The report contains fixed labels and field names. It omits prices, coupon codes,
 ## Prepare a local QIT test package
 
 ```sh
-npx cartparity@0.9.0 init qit
+npx cartparity@0.10.0 init qit
 cd cartparity-qit
 npm install --ignore-scripts
 npx playwright install chromium

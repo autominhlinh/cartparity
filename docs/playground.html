@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';script-src 'unsafe-inline';connect-src 'none';base-uri 'none';form-action 'none'">
+<title>Try CartParity · Cart regression playground</title>
+<style>
+*{box-sizing:border-box}
+body{background:#f7f7f2;color:#182532;font:16px/1.55 system-ui;margin:0}
+main,nav{max-width:67rem;margin:auto;padding:0 4%}
+nav,header,.line{display:flex;justify-content:space-between;align-items:center;gap:1rem}
+nav{padding-block:1.3rem;border-bottom:1px solid #c7cecb}
+a{color:#3d329d;text-underline-offset:3px}
+h1{font:normal clamp(2.3rem,5.2vw,4.1rem)/1.04 Georgia,serif;letter-spacing:-.035em;margin:.5rem 0 1.3rem}
+h2{font-size:1.2rem;margin:.2rem 0 .55rem}
+header{padding:2rem 0 1rem;align-items:flex-end}
+header div{max-width:37rem}
+small,label,th{font-size:.82rem;font-weight:650;letter-spacing:.03em}
+label{display:block;min-width:15rem;margin-bottom:1rem}
+select,button{font:inherit;color:inherit;padding:.8rem;border:1px solid #52627a;cursor:pointer;border-radius:.4rem;background:white;max-width:100%}
+select{width:100%;display:block;font-size:1rem;font-weight:500;margin:.5rem 0}
+section{display:grid;grid-template-columns:1.25fr 1fr;background:white;border:1px solid #cbd1cd;border-radius:.9rem;overflow:hidden}
+article,aside{padding:clamp(.8rem,3vw,2rem)}
+aside{background:#182532;color:#fff}
+aside button{background:#bdeed8;border:none;font-weight:650;color:#152b27}
+aside p{color:#e3e6f4}
+#out{font:700 1.85rem/1.2 system-ui;color:#fcdf9c}
+table{width:100%;border-collapse:collapse;text-align:right;font-variant-numeric:tabular-nums}
+td,th{padding:.55rem .2rem;border-block-end:1px solid #e0e2de}
+td:first-child,th:first-child{text-align:left}
+tr.changed{background:#fff1d9;color:#6e3904;font-weight:650}
+tbody tr:last-child{font-weight:700}
+footer{padding:1.5rem 0 3rem}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#eaece9;padding:1rem;border-radius:.5rem}
+#step{min-height:3rem}
+#reason{min-height:4.5rem}
+@media(max-width:760px){section,header{display:block}header{padding:1.3rem 0 .3rem}nav{font-size:.86rem}#step,#reason{min-height:0}label{min-width:0}td,th{font-size:.88rem}}
+</style>
+</head>
+<body>
+<nav><strong>CartParity / Playground</strong><a href="./">Compare quotes</a></nav>
+<main>
+<header><div><small>30 SYNTHETIC CASES · RUNS OFFLINE</small>
+<h1>Should the coupon still apply?</h1>
+<p>Two $15 cups qualify for $3 off. Remove one cup. What should the buyer see after a refresh?</p></div>
+<label>Try another case<select id="case"></select></label></header>
+<section>
+<article><h2 id="title"></h2><p id="step"></p>
+<table><thead><tr><th>Cart</th><th>Expected</th><th>Observed</th></tr></thead><tbody></tbody></table>
+<p id="detail"></p></article>
+<aside><small>DETECTOR RESULT</small><p id="out" aria-live="polite"></p>
+<p id="reason"></p><p id="summary"></p>
+<button id="next">Next case →</button></aside></section>
+<footer><h2>Keep this test</h2>
+<pre id="commands"></pre>
+<p>The replay compares synthetic quotes. Run a separate <a href="https://github.com/autominhlinh/cartparity/blob/main/PLAYGROUND.md">WooCommerce test on your machine</a> with Node 24, npm and Chrome. No shop account needed.</p>
+<details><summary>Copy the case notes</summary><pre id="report"></pre></details>
+<p><a href="./coupon-blueprint.json">WordPress Blueprint</a> · <a href="https://github.com/autominhlinh/cartparity/issues">Report a technical problem</a>. Include the case ID and software versions only. Keep cart data private.</p>
+</footer>
+</main>
+<script type="module">
+// Integer minor units only. Nothing from a quote is executed or sent anywhere.
+const scales = Object.freeze({USD:2, GBP:2, EUR:2, CAD:2, AUD:2, BRL:2, SGD:2, INR:2, JPY:0, VND:0, KRW:0, KWD:3, BHD:3});
+const amounts = Object.freeze(['items','shipping','fee','discount','tax','total']);
+const contextKeys = ['market','buyer','delivery','promotion','window','policy','taxMode','expectedCurrency'];
+const limit = 1_000_000_000_000;
+const fail = (reason, field) => {throw {reason,field}};
+function exact(obj,keys,field) {
+  if (!obj || typeof obj!=='object' || Array.isArray(obj) ||
+      Object.keys(obj).length!==keys.length || !keys.every(k=>Object.hasOwn(obj,k)))
+    fail('shape',field);
+}
+function units(v,field) {
+  if (!Number.isSafeInteger(v) || v<0 || v>limit) fail('amount',field);
+  return v;
+}
+function token(x,key) {
+  if(typeof x!=='string'||!/^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,47}$/.test(x)||
+     /^(unknown|undefined|null|pending|n-a|unset|tbd)$/i.test(x)) fail('context',key);
+  return x;
+}
+// Reject duplicate keys and non-integer numeric literals before JSON.parse can round them.
+function parseQuote(text) {
+  if(typeof text!=='string'||new TextEncoder().encode(text).length>65536) fail('file','input');
+  const stack=[];
+  for(const [word] of text.matchAll(/"(?:[^"\\]|\\.)*"\s*:?|[{}[\]]|-?\d+(?:\.\d+)?(?:[Ee][+-]?\d+)?/g)){
+    if(word==='{'||word==='['){
+      if(stack.length>=12) fail('file','depth');
+      stack.push(new Set());
+    }else if(word==='}'||word===']') stack.pop();
+    else if(word.endsWith(':')){
+      const k=JSON.parse(word.slice(0,-1)), seen=stack.at(-1);
+      if(!seen||seen.has(k)) fail('duplicate','input');
+      seen.add(k);
+    }else if(!word.startsWith('"')&&!/^-?\d{1,13}$/.test(word)) fail('amount','input');
+  }
+  return JSON.parse(text);
+}
+function basket(lines,format){
+  if(!Array.isArray(lines)||!lines.length||lines.length>100) fail('basket','lines');
+  if(Object.keys(lines).length!==lines.length) fail('basket','lines');
+  const seen=new Set();
+  return lines.map(x=>{
+    const ucp=format==='ucp';
+    exact(x,[ucp?'item':'sku','quantity'],'lines');
+    if(ucp) exact(x.item,['id'],'item');
+    const sku=token(ucp?x.item.id:x.sku,'sku');
+    if(seen.has(sku)||!Number.isSafeInteger(x.quantity)||x.quantity<1||x.quantity>10000) fail('basket','lines');
+    seen.add(sku);
+    return sku+'*'+x.quantity;
+  }).sort().join('|');
+}
+function woo(q){
+  exact(q,['format','context','items','totals'],'woo');
+  const t=q.totals, fields=['total_items','total_shipping','total_fees','total_discount','total_tax','total_price'];
+  exact(t,['currency_code','currency_minor_unit',...fields],'totals');
+  if(typeof t.currency_code!=='string'||q.context.taxMode!=='exclusive'||t.currency_minor_unit!==scales[t.currency_code]) fail('scale','currency');
+  const values=fields.map((key,i)=>{
+    if(typeof t[key]!=='string'||!/^(0|[1-9]\d{0,12})$/.test(t[key])) fail('amount',amounts[i]);
+    return [amounts[i],Number(t[key])];
+  });
+  return {currency:t.currency_code,lines:q.items,values:Object.fromEntries(values)};
+}
+function ucp(q){
+  exact(q,['format','context','version','status','currency','line_items','totals','noDiscount'],'ucp');
+  if(q.version!=='2026-08-25'||q.status!=='ready_for_complete'||typeof q.noDiscount!=='boolean') fail('version','ucp');
+  if(!Array.isArray(q.totals)||q.totals.length>6) fail('shape','totals');
+  const map={subtotal:'items',fulfillment:'shipping',fee:'fee',tax:'tax',discount:'discount',total:'total'};
+  const values=q.noDiscount?{discount:0}:{};
+  for(const line of q.totals){
+    exact(line,['type','amount'],'totals');
+    if(typeof line.type!=='string'||!Object.hasOwn(map,line.type)) fail('unsupported','totals');
+    const k=map[line.type];
+    if(Object.hasOwn(values,k)) fail('duplicate',k);
+    if(k==='discount'&&(!Number.isSafeInteger(line.amount)||line.amount>=0)) fail('amount',k);
+    values[k]=k==='discount'?-line.amount:line.amount;
+  }
+  return {currency:q.currency,lines:q.line_items,values};
+}
+function normalize(q){
+  const c=q?.context;
+  exact(c,contextKeys,'context');
+  for(const k of contextKeys) token(c[k],k);
+  if(!['inclusive','exclusive'].includes(c.taxMode)||c.policy!=='shared') fail('policy','context');
+  let data;
+  if(q.format==='woo') data=woo(q);
+  else if(q.format==='ucp') data=ucp(q);
+  else {
+    exact(q,['format','context','currency','lines','values'],'quote');
+    if(q.format!=='quote') fail('unsupported','format');
+    data=q;
+  }
+  const {currency,lines,values:v}=data;
+  if(currency!==c.expectedCurrency||!Object.hasOwn(scales,currency)) fail('currency','currency');
+  exact(v,amounts,'values');
+  for(const k of amounts) units(v[k],k);
+  const gross=v.items+v.shipping+v.fee-v.discount;
+  if(gross<0||gross+(c.taxMode==='exclusive'?v.tax:0)!==v.total||
+    (c.taxMode==='inclusive'&&v.tax>gross)) fail('balance','total');
+  return {context:c,currency,basket:basket(lines,q.format),values:v};
+}
+function inspect(q){
+  try { return {ok:true,quote:normalize(q)} }
+  catch(e) { return {ok:false,reason:e?.reason||'invalid',field:e?.field||'quote'} }
+}
+function compare(store,agent){
+  const review=(side,reason,field)=>({verdict:'REVIEW',exitCode:2,side,reason,field,action:'request_comparable_quotes'});
+  const a=inspect(store), b=inspect(agent);
+  if(!a.ok) return review('store',a.reason,a.field);
+  if(!b.ok) return review('agent',b.reason,b.field);
+  const x=a.quote,y=b.quote;
+  if(x.basket!==y.basket) return review('both','different','basket');
+  for(const k of contextKeys) if(x.context[k]!==y.context[k]) return review('both','different',k);
+  const changes=amounts.filter(k=>x.values[k]!==y.values[k]).map(field=>({
+    field,store:x.values[field],agent:y.values[field],delta:y.values[field]-x.values[field]
+  }));
+  return {verdict:changes.length?'DIFF':'MATCH',exitCode:changes.length?1:0,
+    currency:x.currency,minorUnit:scales[x.currency],payableDelta:y.values.total-x.values.total,changes,
+    action:changes.length?'review_changed_lines':'compared_fields_agree'};
+}
+function decimal(text,currency){
+  const d=scales[currency];
+  if(!Object.hasOwn(scales,currency)||typeof text!=='string'||text.length>18||
+     !/^\d+(?:\.\d+)?$/.test(text)) fail('amount','decimal');
+  const [whole,part='']=text.split('.');
+  if(part.length>d) fail('scale','decimal');
+  return units(Number(whole+part.padEnd(d,'0')),'decimal');
+}
+
+
+
+const one=[{sku:'cup',quantity:1}];
+function quote(values={}, context={}, lines=one) {
+  const v={items:1500,shipping:300,fee:0,discount:0,tax:0,...values};
+  v.total=v.items+v.shipping+v.fee-v.discount+(context.taxMode==='inclusive'?0:v.tax);
+  return {format:'quote',context:{market:'sample',buyer:'guest',delivery:'ground',
+    promotion:'pair3',window:'slot1',policy:'shared',taxMode:'exclusive',expectedCurrency:'USD',...context},
+    currency:context.expectedCurrency||'USD',lines,values:v};
+}
+const two=[{sku:'cup',quantity:2}];
+const pair=quote({items:3000,discount:300},{},two);
+const single=quote();
+const taxed=quote({tax:150});
+const mixed=[...one,{sku:'tin',quantity:2}];
+const mix=quote({items:4500},{},mixed);
+const missing=key=>{
+  const q=quote();
+  delete q.values[key];
+  return q;
+};
+const rows=[];
+function scenario(id,title,step,diagnosis,want,expected,observed){
+  rows.push({id,title,step,diagnosis,want,expected,observed});
+}
+
+// Each pair describes the same intended checkpoint, not two different purchases.
+scenario('coupon-threshold','Coupon below minimum','Reduce two cups to one and keep the old $3 discount.','After the edit the subtotal is $15. Revalidate the $30 minimum before showing savings.','DIFF',single,quote({discount:300}));
+scenario('coupon-boundary','Exactly at $30','Apply pair3 to two $15 cups.','An inclusive minimum accepts the exact boundary. Check the discount as well as the total.','MATCH',pair,pair);
+scenario('coupon-offset','Missing coupon, free shipping','Remove both the $3 discount and the $3 shipping charge.','The total stays $30. Check both adjustments independently.','DIFF',pair,quote({items:3000,shipping:0},{},two));
+scenario('double-discount','Discount counted twice','Retry the same fixed coupon after a slow response.','Check whether a retry duplicated a $3 saving.','DIFF',pair,quote({items:3000,discount:600},{},two));
+scenario('coupon-expiry','Expired offer','Compare two snapshots across an offer window.','Capture both prices inside one window before comparing.','REVIEW',pair,quote({items:3000},{window:'slot2'},two));
+scenario('coupon-policy','Different promotions','Replace pair3 with a different offer at the same price.','First establish whether the buyer accepted the other promotion.','REVIEW',pair,quote({items:3000,discount:300},{promotion:'summer'},two));
+scenario('coupon-reload','Reload after removal','Reload the single cup after removing the coupon.','The original $18 should survive a fresh render.','MATCH',single,single);
+
+scenario('shipping-waived','Shipping waiver lost','Reload a free ground shipment with a $3 charge.','Check the free-delivery threshold and selected service.','DIFF',quote({shipping:0}),single);
+scenario('shipping-service','Service silently changed','Select express but show the ground price.','Equal prices cannot establish the same service.','REVIEW',single,quote({},{delivery:'express'}));
+scenario('shipping-missing','Blank shipping row','Remove the shipping amount while rates load.','Wait for a chosen rate. A missing amount is not zero.','REVIEW',single,missing('shipping'));
+scenario('shipping-offset','Shipping moved into a fee','Move $1 from shipping to a packing fee.','Check each label before accepting the unchanged total.','DIFF',single,quote({shipping:200,fee:100}));
+scenario('shipping-retry','Repeated delivery selection','Select Ground twice after a refresh.','Shipping should still be charged once.','MATCH',single,single);
+
+scenario('tax-rounding','One cent of tax','Round the tax down by one cent.','Compare per-line and order rounding at the same tax basis.','DIFF',taxed,quote({tax:149}));
+scenario('tax-included','Tax inside the price','Change the included tax without changing the total.','Check the tax component even when it is already included.','DIFF',quote({tax:120},{taxMode:'inclusive'}),quote({tax:121},{taxMode:'inclusive'}));
+scenario('tax-mode','Incompatible tax basis','Switch from excluding to including tax.','Resolve the display basis before comparing totals.','REVIEW',taxed,quote({tax:150},{taxMode:'inclusive'}));
+scenario('tax-unbalanced','Total omits tax','Leave $1.50 tax on screen but drop it from the total.','The arithmetic does not reconcile. Take a settled snapshot.','REVIEW',taxed,{...taxed,values:{...taxed.values,total:1800}});
+scenario('zero-decimal','Yen without decimals','Price one cup and delivery in whole yen.','Use integer yen throughout the handoff.','MATCH',quote({},{expectedCurrency:'JPY'}),quote({},{expectedCurrency:'JPY'}));
+
+scenario('quantity-stale','Old quantity after update','Keep one cup in the returned basket after choosing two.','Match the SKU and count before comparing prices.','REVIEW',pair,single);
+scenario('variant-swap','Same price, different color','Replace a blue cup with a red one.','Preserve the purchased variant in the SKU.','REVIEW',quote({},{},[{sku:'blue',quantity:1}]),quote({},{},[{sku:'red',quantity:1}]));
+scenario('quantity-swap','Reversed counts','Swap the quantities of the two SKUs.','The count of three hides two different line quantities.','REVIEW',mix,quote({items:4500},{},[{sku:'cup',quantity:2},{sku:'tin',quantity:1}]));
+scenario('line-order','Reordered lines','Reverse the display order of two items.','Basket identity should survive a sort.','MATCH',mix,quote({items:4500},{},[...mixed].reverse()));
+scenario('bulk-tier','Quantity price break','Quote two cups at $15 each after a $1 volume adjustment was agreed.','Recheck the extended line price after changing quantity.','DIFF',quote({items:2900},{},two),quote({items:3000},{},two));
+
+scenario('session-buyer','Guest session changed','Compare the guest cart with a member session.','Use a fresh guest context for both observations.','REVIEW',single,quote({},{buyer:'member'}));
+scenario('session-market','New market after redirect','Reopen the cart in another selling region.','Confirm the market before diagnosing a price change.','REVIEW',single,quote({},{market:'north'}));
+scenario('update-fee','Handling fee on retry','Refresh a single cup and add a second $1 fee.','Inspect retries for duplicate fee registration.','DIFF',quote({fee:100}),quote({fee:200}));
+scenario('update-loading','Unsettled total','Read the footer while the total is still missing.','Wait for the amount itself. A clickable checkout button is insufficient.','REVIEW',single,missing('total'));
+
+scenario('agent-currency','Currency substitution','Use the same numbers in a different currency.','Ask the buyer to confirm currency before comparing amounts.','REVIEW',single,quote({},{expectedCurrency:'CAD'}));
+scenario('agent-fee','Undisclosed service fee','Add a $1 service fee to the agent quote.','Surface the new charge before asking for confirmation.','DIFF',single,quote({fee:100}));
+scenario('agent-offset','Coupon funds a fee','Add a $1 fee with a matching discount.','The agent total hides two changed amounts.','DIFF',single,quote({discount:100,fee:100}));
+scenario('agent-repeat','Repeat the agreed quote','Hand the same two cups and savings to the buyer.','Matching fields only. Never infer permission to pay.','MATCH',pair,pair);
+
+function catalog(){
+  return rows.map(({id,title,want})=>({id,title,want}));
+}
+function reproduce(id){
+  const row=rows.find(r=>r.id===id);
+  if(!row) throw Error('Unknown regression case');
+  const {expected,observed,...details}=structuredClone(row);
+  const actual=compare(expected,observed);
+  return {source:'synthetic',...details,expected,observed,actual,
+    passed:actual.verdict===row.want};
+}
+function report(id){
+  const {title,step,want,actual,diagnosis}=reproduce(id);
+  const fields=actual.changes?.map(c=>c.field).join(', ')||actual.field||'none';
+  return ['## '+title,'Synthetic replay with CartParity 0.10.0. No live store tested.',
+    '1. Run `npx cartparity@0.10.0 reproduce '+id+'`.','2. '+step,
+    'Expected detector result **'+want+'**. Observed **'+actual.verdict+'**.',
+    'Affected fields or review point — '+fields+'.',diagnosis,
+    'For an upstream report, replace this simulation with independently verified versions, steps and observations.'].join('\n\n');
+}
+function spec(id){
+  const {want,actual}=reproduce(id);
+  return `import {test,expect} from '@playwright/test';
+
+
+
+test('${id} detects the recorded synthetic condition', async () => {
+  const fixture=JSON.parse(readFileSync(new URL('./fixture.json',import.meta.url)));
+  const result=compare(fixture.expected,fixture.observed);
+  expect(result.verdict).toBe('${want}');
+  expect(result.changes?.map(c=>c.field) ?? [result.field]).toEqual(${JSON.stringify(actual.changes?.map(c=>c.field)??[actual.field])});
+  expect(compare(fixture.expected,fixture.expected).verdict).toBe('MATCH');
+});
+`;
+}
+
+const el=id=>document.getElementById(id);
+const menu=el('case');
+for(const {id,title} of catalog())menu.add(new Option(title,id));
+function draw(){
+ const r=reproduce(menu.value), a=r.actual;
+ const first=menu.selectedIndex===0;
+ document.querySelector('h1').textContent=first?'Should the coupon still apply?':r.title;
+ document.querySelector('header p').textContent=first?'Two $15 cups qualify for $3 off. Remove one cup. What should the buyer see after a refresh?':'Compare the agreed cart with the observation. Look at each line before you trust the total.';
+ const table=document.querySelector('tbody');
+ table.replaceChildren();
+ const {expected,observed}=r;
+ const money=(q,key)=>q.values[key]===undefined?'Missing':new Intl.NumberFormat('en-US',{style:'currency',currency:q.currency}).format(q.values[key]/(10**scales[q.currency]));
+ const line=(title,x,y)=>{
+   const tr=table.insertRow();
+   if(x!==y)tr.className='changed';
+   for(const text of [title,x,y])tr.insertCell().textContent=text;
+ };
+ const items=q=>q.lines.map(l=>l.quantity+' × '+l.sku).sort().join(', ');
+ line('Basket',items(expected),items(observed));
+ for(const k of Object.keys(expected.context))if(expected.context[k]!==observed.context[k])
+   line(k,expected.context[k],observed.context[k]);
+ for(const k of amounts)line(k[0].toUpperCase()+k.slice(1),money(expected,k),money(observed,k));
+ el('title').textContent=first?r.title:'Case '+(menu.selectedIndex+1)+' of '+menu.length;
+ el('step').textContent=r.step;
+ el('out').textContent=a.verdict;
+ el('reason').textContent=r.diagnosis;
+ el('summary').textContent=a.verdict==='MATCH'?'The supplied fields agree. This does not authorize payment.':
+   a.verdict==='REVIEW'?'Check '+a.field+' before comparing amounts.':'Changed fields — '+a.changes.map(c=>c.field).join(', ')+'.';
+ el('detail').textContent='Expected detector result '+r.want+' · Exit '+a.exitCode;
+ el('report').textContent=report(r.id);
+ el('commands').textContent='npx cartparity@0.10.0 reproduce '+r.id+'\nnpx cartparity@0.10.0 export playwright '+r.id;
+}
+menu.onchange=draw;
+el('next').onclick=()=>{menu.selectedIndex=(menu.selectedIndex+1)%menu.length;draw()};
+draw();
+</script>
+</body>
+</html>

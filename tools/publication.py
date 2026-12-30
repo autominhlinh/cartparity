@@ -195,6 +195,8 @@ def check_source(folder, tag, checks, bundle):
             allowed.add("handoff.mjs")
         if tuple(map(int, version.split("."))) >= (0, 8, 0):
             allowed.add("journey.mjs")
+        if tuple(map(int, version.split("."))) >= (0, 10, 0):
+            allowed.add("regressions.mjs")
         require(set(z.namelist()) == allowed and len(z.namelist()) == len(allowed), "Wrong MCPB members")
         for name in allowed:
             require(z.read(name) == (ROOT / name).read_bytes(), "Unexpected MCPB source")

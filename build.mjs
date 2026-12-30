@@ -32,3 +32,7 @@ writeFileSync(new URL('journey.html',dir),read('journey-page.html').replace('/*J
 for(const [index,name] of ['journey','stable'].entries()){
   writeFileSync(new URL(name+'.json',dir),JSON.stringify({steps:journeyCases()[index].steps},null,2)+'\n');
 }
+
+const regressionCode=['core.mjs','regressions.mjs']
+  .map(f=>read(f).replace(/^import .*?;/gm,'').replace(/^export /gm,'')).join('\n');
+writeFileSync(new URL('playground.html',dir),read('playground.html').replace('/*REGRESSION*/',()=>regressionCode));

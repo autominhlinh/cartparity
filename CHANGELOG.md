@@ -1,3 +1,9 @@
+# 0.10.0
+
+- Explore 30 synthetic checkout regressions and export a fixture with a Playwright Test spec, HTML report, issue notes and optional CI workflow.
+- Run the coupon boundary, removal, reload and taxable fee checks on a temporary [WooCommerce site](PLAYGROUND.md).
+- Add five read-only MCP tools for planning, replay, comparison and test generation. No agent tool runs the shop.
+
 # 0.9.0
 
 - Run three synthetic controls with `cartparity demo`. Create a Playwright or QIT starter and check installed dependencies with `cartparity doctor`.

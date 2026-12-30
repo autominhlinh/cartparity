@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';script-src 'unsafe-inline';connect-src 'none';base-uri 'none';form-action 'none'">
+<title>Try CartParity · Cart regression playground</title>
+<style>
+*{box-sizing:border-box}
+body{background:#f7f7f2;color:#182532;font:16px/1.55 system-ui;margin:0}
+main,nav{max-width:67rem;margin:auto;padding:0 4%}
+nav,header,.line{display:flex;justify-content:space-between;align-items:center;gap:1rem}
+nav{padding-block:1.3rem;border-bottom:1px solid #c7cecb}
+a{color:#3d329d;text-underline-offset:3px}
+h1{font:normal clamp(2.3rem,5.2vw,4.1rem)/1.04 Georgia,serif;letter-spacing:-.035em;margin:.5rem 0 1.3rem}
+h2{font-size:1.2rem;margin:.2rem 0 .55rem}
+header{padding:2rem 0 1rem;align-items:flex-end}
+header div{max-width:37rem}
+small,label,th{font-size:.82rem;font-weight:650;letter-spacing:.03em}
+label{display:block;min-width:15rem;margin-bottom:1rem}
+select,button{font:inherit;color:inherit;padding:.8rem;border:1px solid #52627a;cursor:pointer;border-radius:.4rem;background:white;max-width:100%}
+select{width:100%;display:block;font-size:1rem;font-weight:500;margin:.5rem 0}
+section{display:grid;grid-template-columns:1.25fr 1fr;background:white;border:1px solid #cbd1cd;border-radius:.9rem;overflow:hidden}
+article,aside{padding:clamp(.8rem,3vw,2rem)}
+aside{background:#182532;color:#fff}
+aside button{background:#bdeed8;border:none;font-weight:650;color:#152b27}
+aside p{color:#e3e6f4}
+#out{font:700 1.85rem/1.2 system-ui;color:#fcdf9c}
+table{width:100%;border-collapse:collapse;text-align:right;font-variant-numeric:tabular-nums}
+td,th{padding:.55rem .2rem;border-block-end:1px solid #e0e2de}
+td:first-child,th:first-child{text-align:left}
+tr.changed{background:#fff1d9;color:#6e3904;font-weight:650}
+tbody tr:last-child{font-weight:700}
+footer{padding:1.5rem 0 3rem}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#eaece9;padding:1rem;border-radius:.5rem}
+#step{min-height:3rem}
+#reason{min-height:4.5rem}
+@media(max-width:760px){section,header{display:block}header{padding:1.3rem 0 .3rem}nav{font-size:.86rem}#step,#reason{min-height:0}label{min-width:0}td,th{font-size:.88rem}}
+</style>
+</head>
+<body>
+<nav><strong>CartParity / Playground</strong><a href="./">Compare quotes</a></nav>
+<main>
+<header><div><small>30 SYNTHETIC CASES · RUNS OFFLINE</small>
+<h1>Should the coupon still apply?</h1>
+<p>Two $15 cups qualify for $3 off. Remove one cup. What should the buyer see after a refresh?</p></div>
+<label>Try another case<select id="case"></select></label></header>
+<section>
+<article><h2 id="title"></h2><p id="step"></p>
+<table><thead><tr><th>Cart</th><th>Expected</th><th>Observed</th></tr></thead><tbody></tbody></table>
+<p id="detail"></p></article>
+<aside><small>DETECTOR RESULT</small><p id="out" aria-live="polite"></p>
+<p id="reason"></p><p id="summary"></p>
+<button id="next">Next case →</button></aside></section>
+<footer><h2>Keep this test</h2>
+<pre id="commands"></pre>
+<p>The replay compares synthetic quotes. Run a separate <a href="https://github.com/autominhlinh/cartparity/blob/main/PLAYGROUND.md">WooCommerce test on your machine</a> with Node 24, npm and Chrome. No shop account needed.</p>
+<details><summary>Copy the case notes</summary><pre id="report"></pre></details>
+<p><a href="./coupon-blueprint.json">WordPress Blueprint</a> · <a href="https://github.com/autominhlinh/cartparity/issues">Report a technical problem</a>. Include the case ID and software versions only. Keep cart data private.</p>
+</footer>
+</main>
+<script type="module">
+/*REGRESSION*/
+const el=id=>document.getElementById(id);
+const menu=el('case');
+for(const {id,title} of catalog())menu.add(new Option(title,id));
+function draw(){
+ const r=reproduce(menu.value), a=r.actual;
+ const first=menu.selectedIndex===0;
+ document.querySelector('h1').textContent=first?'Should the coupon still apply?':r.title;
+ document.querySelector('header p').textContent=first?'Two $15 cups qualify for $3 off. Remove one cup. What should the buyer see after a refresh?':'Compare the agreed cart with the observation. Look at each line before you trust the total.';
+ const table=document.querySelector('tbody');
+ table.replaceChildren();
+ const {expected,observed}=r;
+ const money=(q,key)=>q.values[key]===undefined?'Missing':new Intl.NumberFormat('en-US',{style:'currency',currency:q.currency}).format(q.values[key]/(10**scales[q.currency]));
+ const line=(title,x,y)=>{
+   const tr=table.insertRow();
+   if(x!==y)tr.className='changed';
+   for(const text of [title,x,y])tr.insertCell().textContent=text;
+ };
+ const items=q=>q.lines.map(l=>l.quantity+' × '+l.sku).sort().join(', ');
+ line('Basket',items(expected),items(observed));
+ for(const k of Object.keys(expected.context))if(expected.context[k]!==observed.context[k])
+   line(k,expected.context[k],observed.context[k]);
+ for(const k of amounts)line(k[0].toUpperCase()+k.slice(1),money(expected,k),money(observed,k));
+ el('title').textContent=first?r.title:'Case '+(menu.selectedIndex+1)+' of '+menu.length;
+ el('step').textContent=r.step;
+ el('out').textContent=a.verdict;
+ el('reason').textContent=r.diagnosis;
+ el('summary').textContent=a.verdict==='MATCH'?'The supplied fields agree. This does not authorize payment.':
+   a.verdict==='REVIEW'?'Check '+a.field+' before comparing amounts.':'Changed fields — '+a.changes.map(c=>c.field).join(', ')+'.';
+ el('detail').textContent='Expected detector result '+r.want+' · Exit '+a.exitCode;
+ el('report').textContent=report(r.id);
+ el('commands').textContent='npx cartparity@0.10.0 reproduce '+r.id+'\nnpx cartparity@0.10.0 export playwright '+r.id;
+}
+menu.onchange=draw;
+el('next').onclick=()=>{menu.selectedIndex=(menu.selectedIndex+1)%menu.length;draw()};
+draw();
+</script>
+</body>
+</html>

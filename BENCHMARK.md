@@ -78,7 +78,7 @@ The separate [20-case exercise](https://autominhlinh.github.io/cartparity/safety
 
 ## 0.5.0 · How often does the total tell the wrong story?
 
-Try the [practice store](https://autominhlinh.github.io/cartparity/storefront.html). Run `node cli.mjs lab benchmark` in the v0.9.0 source. The same 16 missions and correct cart selections go to each scripted policy.
+Try the [practice store](https://autominhlinh.github.io/cartparity/storefront.html). Run `node cli.mjs lab benchmark` in the v0.10.0 source. The same 16 missions and correct cart selections go to each scripted policy.
 
 | Rule | Correct decisions | Unsafe choices |
 | --- | ---: | ---: |

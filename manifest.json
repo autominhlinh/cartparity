@@ -2,7 +2,7 @@
   "manifest_version": "0.3",
   "name": "cartparity",
   "display_name": "CartParity",
-  "version": "0.9.0",
+  "version": "0.10.0",
   "description": "Compare stripped checkout quotes and flag hidden fees, discounts and incomplete evidence.",
   "author": {
     "name": "CartParity contributors",
@@ -13,7 +13,7 @@
     "url": "https://github.com/autominhlinh/cartparity.git"
   },
   "homepage": "https://autominhlinh.github.io/cartparity/",
-  "documentation": "https://github.com/autominhlinh/cartparity/blob/v0.9.0/JOURNEY.md",
+  "documentation": "https://github.com/autominhlinh/cartparity/blob/v0.10.0/PLAYGROUND.md",
   "support": "https://github.com/autominhlinh/cartparity/issues",
   "license": "MIT",
   "server": {
@@ -46,6 +46,26 @@
     {
       "name": "check_checkout_journey",
       "description": "Find the first unexpected checkout change and keep temporary differences visible."
+    },
+    {
+      "name": "list_regression_cases",
+      "description": "List synthetic regression cases and expected outcomes."
+    },
+    {
+      "name": "prepare_test_store",
+      "description": "Return the test store plan. No software is installed or started."
+    },
+    {
+      "name": "reproduce_cart_issue",
+      "description": "Replay one synthetic case offline. This cannot establish an upstream bug."
+    },
+    {
+      "name": "compare_cart_evidence",
+      "description": "Compare stripped local quotes only. Never send private data or payment information."
+    },
+    {
+      "name": "export_regression_test",
+      "description": "Return Playwright Test source and a synthetic fixture. No files are written."
     }
   ],
   "compatibility": {

@@ -21,7 +21,7 @@ input{width:100%;font-size:14px}footer{font-size:14px;padding-bottom:20px}.butto
 @media(max-width:720px){.grid{grid-template-columns:1fr}.top{grid-row:1}article{min-width:0}section{gap:8px}select{flex-basis:100%}table{font-size:14px}}
 @media print{header,section,details,button,.buttons{display:none}article{break-inside:avoid}.grid{display:block}}
 </style></head>
-<body><header><a href="./index.html">CartParity</a><small>Local only · 0.9.0</small></header>
+<body><header><a href="./index.html">CartParity</a><small>Local only · 0.10.0</small></header>
 <main><h1>Before you pay</h1><p>Check what changed between the first quote and the last look at the cart.</p>
 <section><select aria-label="Try a case" id="cases"></select><button id="next">Next case →</button><button id="samples">First JSON</button><button id="second">Current JSON</button></section>
 <div id="source"></div>
@@ -31,5 +31,5 @@ input{width:100%;font-size:14px}footer{font-size:14px;padding-bottom:20px}.butto
 </div>
 <details><summary>Check two local snapshots</summary><p>Use stripped CartParity safety files only, up to 64 KiB each. Never load customer or payment data. Real files use your device clock. Downloaded samples keep their fixed training date.</p>
 <div class="buttons"><label>First quote<input type="file" id="before" accept=".json"></label><label>Current cart<input type="file" id="current" accept=".json"></label><button id="run">Check changes</button></div></details>
-<footer>This check never places an order. A match still requires the buyer’s confirmation. Files stay in this tab. <a href="https://github.com/autominhlinh/cartparity/blob/v0.9.0/SAFETY.md">Read the input guide</a> · <a href="./storefront.html">Practice in the store</a>.</footer>
+<footer>This check never places an order. A match still requires the buyer’s confirmation. Files stay in this tab. <a href="https://github.com/autominhlinh/cartparity/blob/v0.10.0/SAFETY.md">Read the input guide</a> · <a href="./storefront.html">Practice in the store</a>.</footer>
 </main><script type="module">/*SAFETY*/</script></body></html>
