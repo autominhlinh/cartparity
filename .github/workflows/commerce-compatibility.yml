@@ -52,3 +52,22 @@ jobs:
           package-manager-cache: false
       - name: Run the pinned Vitest selection with CartParity
         run: python3 -I -B examples/stores/run.py ${{ matrix.project }}
+
+  merchants:
+    if: github.repository == 'autominhlinh/cartparity'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    strategy:
+      fail-fast: false
+      matrix:
+        project: [vendure, medusa, saleor]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24.18.0'
+          package-manager-cache: false
+      - name: Reproduce the pinned storefront behavior and run upstream checks
+        run: python3 -I -B examples/merchants/run.py ${{ matrix.project }} --linux-tests
