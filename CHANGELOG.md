@@ -1,3 +1,9 @@
+# 0.9.0
+
+- Run three synthetic controls with `cartparity demo`. Create a Playwright or QIT starter and check installed dependencies with `cartparity doctor`.
+- Compare a [WooCommerce Cart Block](WOO.md) and two Store API observations with an independent fixture. Read the field-only HTML report before investigating a mismatch.
+- Include integration examples in the npm package. The read-only MCP tools retain their existing inputs.
+
 # 0.8.0
 
 - Check 2–24 checkout steps against the accepted quote and each preceding comparable step. Preserve temporary differences and flag missing evidence.

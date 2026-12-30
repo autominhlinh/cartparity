@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';script-src 'unsafe-inline'">
+<title>Two $30 carts, one missing coupon · CartParity</title>
+<meta name="description" content="Toggle a WooCommerce checkout regression and see why testing the total misses a lost discount. Run the Playwright example locally.">
+<style>
+*{box-sizing:border-box}body{margin:0;color:#1a2637;background:#f6f6f2;font:17px/1.55 system-ui,sans-serif}main,header,footer{width:min(990px,90%);margin:auto}header,footer,.row{display:flex;justify-content:space-between;align-items:center;gap:10px}header{padding:24px 0;border-bottom:1px solid #cbd0d1}a{color:#4934ac;text-underline-offset:4px}header a:first-child{font-size:21px;font-weight:800;text-decoration:none}h1{letter-spacing:-.055em;font-size:clamp(38px,6vw,66px);max-width:770px;line-height:1.03;margin:16px 0}h2{font-size:22px;letter-spacing:-.03em;margin:0 0 14px}.tag{letter-spacing:.12em;text-transform:uppercase;font-weight:750;font-size:12px;color:#5d527d;margin-top:44px}p{max-width:66ch}.pair{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:18px 0}.ticket{background:white;border:1px solid #d5d8d8;border-radius:12px;padding:22px}.row{padding:8px 0;font-variant-numeric:tabular-nums}.total{border-top:2px solid #182537;font-weight:bold;margin-top:12px}.changed{color:#8d3309;background:#fff1df;font-weight:650}.switch{display:flex;gap:7px;flex-wrap:wrap;margin-top:26px}button{font:inherit;font-weight:650;padding:9px 15px;background:white;border:1px solid #657182;border-radius:8px;cursor:pointer}button:focus-visible,a:focus-visible{outline:3px solid #bf4817;outline-offset:4px}button[aria-pressed=true]{color:white;background:#4934ac;border-color:#4934ac}#note{display:block;border-left:4px solid #523abb;padding:5px 16px;margin:18px 0 44px}pre{font:15px/1.8 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere;background:#172236;color:#f6f8fc;padding:20px;border-radius:10px}footer{margin-top:44px;padding:22px 0;border-top:1px solid #cbd0d1;font-size:14px;flex-wrap:wrap}@media(max-width:600px){.pair{grid-template-columns:1fr;gap:10px}.ticket{padding:14px}.row{padding:3px 0}.tag{margin-top:25px}header{font-size:14px}}
+</style></head>
+<body><header><a href="./index.html">CartParity</a><a href="./journey.html">Trace a checkout →</a></header>
+<main>
+<p class="tag">WooCommerce / Playwright lab</p>
+<h1>Both carts cost $30.<br>Where did the coupon go?</h1>
+<p>One cup. A $3 delivery charge. A $3 discount. A test that checks only the total would pass every example here.</p>
+<div class="switch" role="group" aria-label="Choose a cart state">
+<button aria-pressed="true">Lost coupon</button><button aria-pressed="false">Correct cart</button><button aria-pressed="false">Hidden shipping</button></div>
+<div class="pair">
+<section class="ticket"><h2>Agreed quote</h2><div class="row">Cup <span>$30.00</span></div><div class="row">Ground shipping <span>$3.00</span></div><div class="row">Coupon <span>−$3.00</span></div><div class="row total">Total <span>$30.00</span></div></section>
+<section class="ticket"><h2>Shopper’s cart</h2><div class="row">Cup <span>$30.00</span></div><div class="row changed" id="ship">Ground shipping <span>$0.00</span></div><div class="row changed" id="coupon">Coupon <span>Missing</span></div><div class="row total">Total <span>$30.00</span></div></section></div>
+<output id="note" aria-live="polite">DIFF · The API still matches the quote. On screen the missing discount and free shipping cancel each other out.</output>
+<h2>Reproduce it in your own test project</h2>
+<p>The first command needs only Node 22 or later. It runs three controls. The second creates a new folder with a Playwright test. No store account needed.</p>
+<pre>npx cartparity@0.9.0 demo
+npx cartparity@0.9.0 init playwright
+cd cartparity-playwright
+npm install --ignore-scripts
+npx playwright install chromium
+npx cartparity doctor
+npm test</pre>
+<p><a href="https://github.com/autominhlinh/cartparity/blob/v0.9.0/WOO.md">Connect a disposable WooCommerce shop</a> or <a href="https://github.com/autominhlinh/cartparity/issues">report a technical problem</a> with a fictional example.</p>
+</main><footer><span>CartParity 0.9.0 · Illustrated examples · No data collected by this demo</span><a href="https://github.com/autominhlinh/cartparity">Source on GitHub</a></footer>
+<script>
+const buttons=[...document.querySelectorAll('button')];
+const text=[document.querySelector('#note').textContent,'MATCH · The shopper sees the promised discount and shipping charge. This is a cart check only.','REVIEW · A hidden row cannot prove the price of delivery. Wait for the cart to settle and check again.'];
+buttons.forEach((button,i)=>button.onclick=()=>{
+ buttons.forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
+ for(const [id,values] of [['ship',['$0.00','$3.00','Not shown']],['coupon',['Missing','−$3.00','−$3.00']]]){
+  const row=document.getElementById(id);
+  row.querySelector('span').textContent=values[i];
+  row.classList.toggle('changed',i===0||(id==='ship'&&i===2));
+ }
+ document.querySelector('#note').textContent=text[i];
+});
+</script></body></html>

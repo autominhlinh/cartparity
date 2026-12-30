@@ -18,11 +18,14 @@ function read(path){
     return parseQuote(new TextDecoder('utf-8',{fatal:true}).decode(buf.subarray(0,offset)));
   }finally{closeSync(fd)}
 }
+import {start} from './starter.mjs';
 const args=process.argv.slice(2);
-if(args.length===1&&args[0]==='--version'){
-  console.log('0.8.0');
+if(['demo','doctor','init'].includes(args[0])){
+  process.exitCode=start(args);
+}else if(args.length===1&&args[0]==='--version'){
+  console.log('0.9.0');
 }else if(args.length===1&&args[0]==='--help'){
-  console.log('cartparity journey TRACE.json\ncartparity handoff BUNDLE.json [--markdown]\ncartparity STORE.json AGENT.json\ncartparity --preflight BEFORE.json CURRENT.json\ncartparity lab catalog | cartparity lab benchmark | cartparity lab REQUEST.json\n0 match | 1 difference | 2 review or invalid input');
+  console.log('cartparity demo | doctor | init playwright | init qit\ncartparity journey TRACE.json\ncartparity handoff BUNDLE.json [--markdown]\ncartparity STORE.json AGENT.json\ncartparity --preflight BEFORE.json CURRENT.json\ncartparity lab catalog | cartparity lab benchmark | cartparity lab REQUEST.json\n0 match | 1 difference | 2 review or invalid input');
 }else if(args[0]==='journey'){
   let input;
   try{if(args.length===2) input=read(args[1])}catch{}

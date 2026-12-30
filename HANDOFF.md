@@ -6,7 +6,7 @@ An agent selected two blue cups. A fresh browser opens two red ones at the same 
 
 ## Try it with Node 22 or newer
 
-Use the v0.8.0 source for the following examples. With the installed package, use `cartparity handoff handoff.json`. No dependencies are needed for the comparison.
+Use the v0.9.0 source for the following examples. With the installed package, use `cartparity handoff handoff.json`. No dependencies are needed for the comparison.
 
 ```sh
 node handoff-test.mjs

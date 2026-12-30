@@ -55,7 +55,7 @@ function handle(line){
   if(method==='initialize'&&state==='new'){
     if(typeof params?.protocolVersion!=='string')return error(id,-32602,'Protocol version required');
     state='starting';
-    return reply(id,{protocolVersion:version,capabilities:{tools:{listChanged:false}},serverInfo:{name:'cartparity',version:'0.8.0'}});
+    return reply(id,{protocolVersion:version,capabilities:{tools:{listChanged:false}},serverInfo:{name:'cartparity',version:'0.9.0'}});
   }
   if(state!=='ready')return error(id,-32002,'Initialize first');
   if(method==='tools/list')return reply(id,{tools:[tool,gate,labTool,handoffTool,journeyTool]});

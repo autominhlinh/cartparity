@@ -30,6 +30,8 @@ jobs:
       - run: node handoff-test.mjs
       - run: node compatibility-test.mjs
       - run: node journey-test.mjs
+      - run: node starter-test.mjs
+      - run: node woo-test.mjs
       - name: Check an unchanged journey
         uses: ./
         with:

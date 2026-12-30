@@ -19,7 +19,7 @@ function read(path){
 }
 const args=process.argv.slice(2);
 if(args.length===1&&args[0]==='--version'){
-  console.log('0.8.0');
+  console.log('0.9.0');
 }else if(args.length===1&&args[0]==='--help'){
   console.log('cartparity handoff BUNDLE.json [--markdown]\ncartparity STORE.json AGENT.json\ncartparity --preflight BEFORE.json CURRENT.json\ncartparity lab catalog | cartparity lab benchmark | cartparity lab REQUEST.json\n0 match | 1 difference | 2 review or invalid input');
 }else if(args[0]==='handoff'){
