@@ -133,6 +133,10 @@ The first two commands run offline. The last reads public GitHub sources at reso
 
 A green run means the observed source shapes are recognized. The known WooCommerce bug is reported separately. New or missing evidence fails the check. The workflow reads the latest stable WooCommerce release, WooCommerce trunk and the UCP sample's main branch. It never publishes packages, comments on issues or touches a store.
 
+## Would the tests catch a wrong size or a lost penny?
+
+[Run the Vitest and Jest comparisons](parity/README.md) against pinned selections from AgentryPoint and WCPOS. Try each suite with and without the extra checks, then inject a mistake into a temporary copy.
+
 ## Have a different result?
 
 [Open an issue](https://github.com/autominhlinh/cartparity/issues/new) with the version, a tiny invented case and the expected and observed decisions. Leave out store URLs, screenshots of real orders, request bodies, addresses, tokens and session data.
