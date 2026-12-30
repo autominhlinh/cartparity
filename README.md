@@ -6,6 +6,8 @@
 
 **[Both carts cost $30. Where did the coupon go?](https://autominhlinh.github.io/cartparity/woo.html)** See how free shipping can conceal a missing discount. Compare the agreed price with the Store API and the Cart Block independently.
 
+[Try CartParity in two existing Vitest suites](examples/stores/README.md). Catch a lost sale discount in Nuxt WooCommerce or compare a catalog and cart in Shopify UCP CLI's local mock.
+
 Run `npx cartparity@0.10.0 demo` with Node 22 or later. Expect one match and two intentional differences. No store, source checkout or account needed.
 
 [Start a Playwright test](WOO.md) with `npx cartparity@0.10.0 init playwright`. The [local QIT starter](WOO.md#prepare-a-local-qit-test-package) needs a disposable WooCommerce shop.

@@ -1,0 +1,10 @@
+{
+  "dependencies": {
+    "cartparity": "0.10.0",
+    "htmlparser2": "12.0.0",
+    "vite": "8.4.2",
+    "vitest": "5.1.2",
+    "vue": "3.5.47"
+  },
+  "private": true
+}

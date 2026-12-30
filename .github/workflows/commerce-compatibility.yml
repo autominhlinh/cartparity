@@ -33,3 +33,22 @@ jobs:
         shell: bash
         run: |
           python3 -I -B examples/check-upstream.py | tee -a "$GITHUB_STEP_SUMMARY"
+
+  storefronts:
+    if: github.repository == 'autominhlinh/cartparity'
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    strategy:
+      fail-fast: false
+      matrix:
+        project: [nuxt, shopify]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '26.15.1'
+          package-manager-cache: false
+      - name: Run the pinned Vitest selection with CartParity
+        run: python3 -I -B examples/stores/run.py ${{ matrix.project }}

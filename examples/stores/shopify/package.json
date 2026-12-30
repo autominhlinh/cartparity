@@ -1,0 +1,10 @@
+{
+  "dependencies": {
+    "cartparity": "0.10.0",
+    "incur": "0.5.1",
+    "vite": "8.2.2",
+    "vitest": "4.1.11",
+    "zod": "4.5.4"
+  },
+  "private": true
+}
