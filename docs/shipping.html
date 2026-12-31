@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Is shipping actually free? · CartParity</title>
+<link rel="stylesheet" href="shipping.css">
+<script type="module" src="shipping-ui.mjs"></script>
+</head>
+<body>
+<header><a href="./"><svg width="28" height="30" viewBox="0 0 34 36" aria-hidden="true"><path d="M1 6 12 1l9 4 11-4v28l-11 5-9-4-11 4Z" fill="#5741ce"/><path d="m8 14 9-3 8 3m-17 8 9-3 8 3" fill="none" stroke="white" stroke-width="3"/></svg>CartParity</a>
+<a href="https://github.com/autominhlinh/cartparity/blob/main/examples/SHIPPING.md">Run the tests</a></header>
+<main>
+<h1>Is shipping actually free?</h1>
+<p class="intro">The flowers cost $28. Switch the discount and watch what changes on the receipt.</p>
+<noscript>Turn on JavaScript for the interactive receipts or follow the test guide above.</noscript>
+<div class="counter">
+<section>
+<label for="cases">Choose a checkout</label>
+<select id="cases"></select>
+<div class="actions"><button id="switch" type="button"></button></div>
+<div role="status" aria-atomic="true">
+<h2 id="decision"></h2>
+<p id="reason"></p>
+<ul id="proof"></ul>
+</div>
+</section>
+<article aria-label="Sample receipt">
+<svg viewBox="0 0 80 78" width="74" height="72" aria-hidden="true">
+<g stroke="#177561" stroke-width="3" fill="#177561"><path d="M40 72 23 27M40 71 58 30M40 70 40 16"/>
+<path d="M37 62Q9 60 7 39Q30 43 37 62M44 63Q49 44 72 44Q66 62 44 63"/></g>
+<path fill="#6b51c9" d="M8 10l9 6 5-10 6 9 10-8q4 27-13 28Q9 36 8 10"/>
+<path fill="#f47748" d="M45 12l8 7 9-9 3 12 10-4q-2 24-20 21Q40 36 45 12"/>
+<path fill="#ffc334" d="M18 32h44L49 75H33Z"/><path fill="#ffe291" d="M18 32h44L33 75Z"/>
+</svg>
+<h2>Corner Flowers</h2>
+<p class="subtitle">Sample receipt · USD</p>
+<dl id="bill"></dl>
+<p id="detail"></p>
+</article>
+</div>
+<details><summary>Inspect the evidence</summary><p>Fictional UCP fragments. The decision describes shipping only. It never authorizes payment.</p>
+<button id="save">Download this example (.json)</button><pre id="data" tabindex="0"></pre></details>
+<footer>Based on <a href="https://github.com/Universal-Commerce-Protocol/ucp/issues/1339">UCP proposal #1339</a>. This exercise uses local sample data.</footer>
+</main></body></html>

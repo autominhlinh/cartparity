@@ -9,6 +9,8 @@ A $100 basket costs $95 either way. Did the shopper get the discount you promise
 
 **[Compare three retests in the browser](https://autominhlinh.github.io/cartparity/kit.html)**. Start with **Still wrong**, choose **Fixed**, then try **Missing tax**. Watch which fields change even as the total stays put.
 
+**Can an agent promise free shipping?** [Try two $28 receipts](https://autominhlinh.github.io/cartparity/shipping.html) or [run the UCP and browser examples](examples/SHIPPING.md) from main. Move the same $5 discount between the flowers and delivery.
+
 ## Reproduce it in a fresh folder
 
 Use Node.js 22 or newer. The first command downloads the pinned package if needed and creates a fictional example. The next command writes a separate test input that repeats the failure.

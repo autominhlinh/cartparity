@@ -1,3 +1,4 @@
+import './shipping-test.mjs';
 import assert from 'node:assert/strict';
 import {inspectFlowers} from './ucp-basket.mjs';
 
