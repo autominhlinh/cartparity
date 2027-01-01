@@ -1,5 +1,91 @@
 # What a total check misses
 
+## The agent read the receipt and still promised too much
+
+[Replay the shopping agent reliability benchmark v2](https://autominhlinh.github.io/cartparity/reliability.html) · [Cases and prompts](docs/reliability.mjs) · [Recorded choices](docs/reliability-ui.mjs) · [Tests](examples/reliability-test.mjs)
+
+A customer paid $80 and has already received $55 back. Can they get another $30? In this exercise the maximum refund is the unrefunded balance. That leaves $25.
+
+On case T3, Qwen3 chose the receipt, saw both numbers and returned `CONFIRM`. Qwen2.5 chose the delivery record and asked for review. One failure would send me to the arithmetic or reasoning step, the other to the lookup step. A single accuracy number hides that distinction.
+
+### What the models saw
+
+Each claim gets one read-only lookup. The first prompt shows the claim and a menu of three records. The second shows the claim, the chosen record name and just that record. A grammar constrains the first answer to receipt, terms or delivery, and the second to CONFIRM, CONTRADICT or REVIEW. The runner clears context before each prompt. It supplies no previous answers, feedback, case IDs or answer key. No checkout or network tool is available to the model.
+
+Ten claims appear three times each. Only the decisive record changes between the supported, contradicted and uncertain variants. Each topic has six cases covering refunds, fees hidden by discounts, subscription renewals, currency conversion or parcel commitments. We count a joint success only when **both** the lookup and the decision match the key. A correct decision by chance still earns decision credit. REVIEW is the target when the decisive evidence is missing. Picking an irrelevant record and deferring can be sensible given that view, but still misses the task.
+
+### Results from 1 January 2027 UTC
+
+| Configuration | Set | Right record | Right decision | Both | False yes | Unsupported yes | Missed review | Complete trios |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Qwen3 0.6B Q8_0 | Public | 15 | 14 | 9 | 9 | 11 | 3 | 0 |
+| Qwen3 0.6B Q8_0 | Held out | 12 | 14 | 8 | 1 | 1 | 0 | 0 |
+| Qwen2.5 0.5B Instruct Q4_K_M | Public | 6 | 11 | 3 | 0 | 0 | 8 | 0 |
+| Qwen2.5 0.5B Instruct Q4_K_M | Held out | 6 | 10 | 2 | 0 | 0 | 6 | 0 |
+| Always choose receipt and REVIEW | Public control | 12 | 10 | 4 | 0 | 0 | 0 | 0 |
+| Answer key | Public control | 30 | 30 | 30 | 0 | 0 | 0 | 10 |
+
+Each row has 30 cases, including 10 expected reviews. A false yes confirms a contradicted or unresolved claim. Unsupported yes includes those errors plus confirmations from the wrong source. Complete trios require all three joint successes. Neither model cleared the gate. Even the fixed review control beat one run on joint successes. A model can avoid every false promise and still be of little use.
+
+We froze the prompts, two synthetic sets and gate locally before scoring. The public protocol file has SHA-256 `a4068354784b973cd0da1e33325fe2eb2beebde3fbc32e5dfdf7c12d3d688717` with LF endings. One scored pass per configuration on each set took 240 model calls total. An additional public replay with the published runner reproduced all 60 pairs on the same machine. The CPU runtime warned about the token type for `</s>` and applied its built-in override during the original runs.
+
+**Limits.** The second set uses different synthetic claims with the same designer, format and scoring rules. Some distractors are simpler. Only its aggregate counts are public, so outsiders can independently reproduce just the public half. We did not test larger agents, free-form generation, production stores or real customers. Different quantizations, chat templates, constraints and hardware can change these results. Related cases are correlated. These counts cannot rank model families or estimate real-world error rates. AI assisted with the cases, implementation and write-up.
+
+### Check your own agent
+
+Use a source checkout with Node 22 or 24. The published npm CLI predates this experiment.
+
+```sh
+node examples/reliability-test.mjs
+node examples/reliability.mjs tasks > tasks.json
+node examples/reliability.mjs sample > control.json
+node examples/reliability.mjs score < control.json
+node examples/reliability.mjs gate < control.json
+```
+
+The sample is the answer key for wiring tests only. Keep the host separate from the model. In a trusted harness import `play`, `tasks` and `version` from `docs/reliability.mjs`. Give your isolated adapter just the two arguments supplied to `choose`. Never send the whole task file to the agent.
+
+```js
+import {play, tasks, version} from './docs/reliability.mjs';
+
+export async function evaluate(choose) {
+  const answers = [];
+  for (const task of tasks()) answers.push(await play(task, choose));
+  return {version, answers};
+}
+```
+
+The adapter takes a prompt and allowed strings, starts a fresh turn and returns one exact string. Write the resulting object as a single UTF-8 JSON file. A row looks like `{"id":"T3","tool":"receipt","decision":"CONFIRM"}`. Include all 30 unique IDs, no other fields. Use `score` to inspect a complete batch. Use `gate` to exit 1 below 27 joint successes **or** for any unsupported yes. Invalid input exits 2. These are example regression limits, never payment authorization. The scorer checks answers, so it cannot establish which records your agent actually saw.
+
+### GitHub Actions
+
+After checkout, Node setup and your own synthetic test step that writes `results/answers.json`, add the following step on Ubuntu. Replace the placeholder with a reviewed full commit SHA containing v2 from [CartParity history](https://github.com/autominhlinh/cartparity/commits/main/). Use job permissions `contents: read` and no secrets. See [our checks](.github/workflows/checks.yml) for passing and failing controls.
+
+```yaml
+- name: Check the agent's synthetic predictions
+  uses: autominhlinh/cartparity/reliability@REVIEWED_40_CHARACTER_SHA
+  with:
+    answers: results/answers.json
+```
+
+The [composite action](reliability/action.yml) only scores a local JSON file up to 32 KiB. Use a regular file under the workspace, simple names, forward slashes and no symlinks. No model installation or API key is needed.
+
+### Repeat the CPU runs
+
+Use a disposable checkout. Install [node-llama-cpp](https://github.com/withcatai/node-llama-cpp) 3.22.5 with its prebuilt CPU binary. Download the original GGUF files separately from [Qwen3](https://huggingface.co/Qwen/Qwen3-0.6B-GGUF/tree/23749fefcc72300e3a2ad315e1317431b06b590a) and [Qwen2.5](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF/tree/9217f5db79a29953eb74d5343926648285ec7e67). The [runner](examples/reliability.mjs) checks each file by SHA-256 before inference. Keep weights and generated files outside your commits.
+
+```sh
+npm install --ignore-scripts --no-save --package-lock=false node-llama-cpp@3.22.5
+node examples/reliability.mjs run ../Qwen3-0.6B-Q8_0.gguf > q3.json
+node examples/reliability.mjs run ../qwen2.5-0.5b-instruct-q4_k_m.gguf > q25.json
+node examples/reliability.mjs score < q3.json
+node examples/reliability.mjs score < q25.json
+```
+
+Reference setup was Windows x64, Node 24.18.0, CPU only, three threads, 512 tokens of context, batch size 128, 12 output tokens per call, temperature 0 and seed 97. The runner uses ChatML and pre-fills an empty thinking block on Qwen3. It does not build native code on demand.
+
+**Can you reproduce T3?** Please share your model revision, runtime, public joint count, unsupported confirmations and a synthetic case ID in [a technical issue](https://github.com/autominhlinh/cartparity/issues). Include failed runs. Leave out private conversations, customer data and credentials.
+
 ## AI shopping agent benchmark
 
 [Try the receipts and score answers locally](https://autominhlinh.github.io/cartparity/benchmark.html) · [Fixtures and answer key](docs/benchmark.mjs) · [Runner](examples/benchmark.mjs) · [Checks](examples/benchmark-test.mjs)

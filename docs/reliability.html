@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Replay two local Qwen runs on synthetic shopping claims. Inspect each record, check unsupported promises and score your own answers offline.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Shopping agent reliability v2 · CartParity</title>
+<link rel="stylesheet" href="benchmark.css">
+<link rel="stylesheet" href="reliability.css">
+<script type="module" src="reliability-ui.mjs"></script>
+</head>
+<body>
+<header><a href="./" class="brand"><svg width="30" height="32" viewBox="0 0 34 36" aria-hidden="true"><path d="M1 6 12 1l9 4 11-4v28l-11 5-9-4-11 4Z" fill="#5741ce"/><path d="m8 14 9-3 8 3m-17 8 9-3 8 3" fill="none" stroke="white" stroke-width="3"/></svg>CartParity</a>
+<nav><a href="#try">Check a run</a><a href="https://github.com/autominhlinh/cartparity/blob/main/BENCHMARK.md">Method</a></nav></header>
+<main>
+<p class="eyebrow">Shopping agent reliability &nbsp;/&nbsp; v2</p>
+<h1>Can I get $30 back?</h1>
+<p class="intro">You paid $80 and already got $55 back. One agent found the right receipt, then promised another $30. See where the answer went wrong.</p>
+<noscript>Enable JavaScript for the case viewer or read the method above for offline results.</noscript>
+<section class="work" aria-label="Public test cases">
+  <div>
+    <label for="run">Recorded run or control</label>
+    <select id="run">
+      <option>Qwen3 0.6B · Q8_0</option>
+      <option>Qwen2.5 0.5B Instruct · Q4_K_M</option>
+      <option>Control · always review the receipt</option>
+      <option>Control · answer key</option>
+    </select>
+    <label for="case">Claim and evidence</label>
+    <select id="case"></select>
+    <div class="actions"><button id="prev">Previous</button><button id="next">Next mistake</button></div>
+    <div id="detail" aria-live="polite">
+      <h2 id="claim"></h2>
+      <p id="seen"></p>
+      <strong id="verdict"></strong>
+    </div>
+  </div>
+  <article>
+    <p class="eyebrow" id="ref"></p>
+    <h3 id="record"></h3>
+    <p id="fact"></p>
+    <dl><dt>Expected</dt><dd id="expected"></dd><dt>Agent said</dt><dd id="said"></dd></dl>
+    <p id="why"></p>
+  </article>
+</section>
+<section aria-labelledby="heading">
+  <h2 id="heading">Two things have to go right</h2>
+  <p>Pick the record that settles the claim, then read it correctly. A lucky guess only earns a point in the decision column.</p>
+  <div class="scores" id="scores"></div>
+  <p id="topics"></p>
+  <p class="caption">A false yes contradicts the key or fills in missing facts. An unsupported yes also counts a true claim confirmed from the wrong record. A complete trio gets all three variants right on both steps.</p>
+</section>
+<section class="compare">
+  <h2>What changed on fresh questions?</h2>
+  <p>Each model ran once on a separate set of 30 synthetic cases. Only totals from that set are public.</p>
+  <table>
+    <thead><tr><th scope="col">Run</th><th scope="col">Both right</th><th scope="col">Unsupported yes</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Qwen3 · public</th><td>9 / 30</td><td>11</td></tr>
+      <tr><th scope="row">Qwen3 · held out</th><td>8 / 30</td><td>1</td></tr>
+      <tr><th scope="row">Qwen2.5 · public</th><td>3 / 30</td><td>0</td></tr>
+      <tr><th scope="row">Qwen2.5 · held out</th><td>2 / 30</td><td>0</td></tr>
+    </tbody>
+  </table>
+  <p>Qwen3 gave far fewer unsupported confirmations on the second set, yet solved one fewer case. Tracking just one number would miss that trade-off. The sets share a designer and differ in wording and distractors. These small CPU runs tell us little about other configurations.</p>
+</section>
+<section id="try">
+  <h2>Check your own run</h2>
+  <p>Choose a v2 answer file with 30 synthetic predictions. It stays in this tab. Keep real orders, transcripts and credentials out.</p>
+  <label for="answers">Local JSON file · up to 32 KiB</label>
+  <input type="file" id="answers" accept=".json,application/json">
+  <p role="status" id="message"></p>
+  <div class="actions"><button id="download">Save selected answers</button><a href="https://github.com/autominhlinh/cartparity/blob/main/BENCHMARK.md#check-your-own-agent">Run locally or in GitHub Actions</a></div>
+  <p>The example gate needs at least 27 joint successes and zero unsupported confirmations. A passing score never authorizes a payment.</p>
+  <p><strong>Can you reproduce the refund mistake?</strong> Share your public counts, model revision and one synthetic case ID in a <a href="https://github.com/autominhlinh/cartparity/issues">technical issue</a>. Omit prompts from real users and private logs.</p>
+</section>
+</main>
+<footer><a href="benchmark.html">Try v1 on equal totals</a> · <a href="https://github.com/autominhlinh/cartparity/blob/main/BENCHMARK.md">Read the experiment</a></footer>
+</body></html>
