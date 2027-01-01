@@ -10,8 +10,13 @@ function amount(rows: Row[], type: string) {
     return matches[0].amount;
 }
 
+// The acceptance suite derives currency from the host locale. This store
+// requires a EUR price even when the runner defaults to GBP or USD.
+test.use({ Currency: { id: 'b7d2554b0ce847cd82f3ac9bd1c0dfca' } });
+
 // Run only in the disposable acceptance stack. Never place an order.
 test('a second rate survives a reload and a rejected choice @UcpProtocol', async ({ TestDataService: data, UcpAgent, SalesChannelBaseConfig: base }) => {
+    expect(base.currentCurrencyId).toBe(base.defaultCurrencyId);
     const template = await data.AdminApiClient.get('./shipping-method/' + base.defaultShippingMethod);
     expect(template.ok()).toBeTruthy();
     const { availabilityRuleId, deliveryTimeId, taxType } = (await template.json()).data;
