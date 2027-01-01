@@ -143,6 +143,10 @@ jobs:
           npm ci --no-audit --no-fund
           npx playwright install chromium --with-deps
           cp "$GITHUB_WORKSPACE/examples/cartparity.spec.ts" tests/UcpProtocol/
-          npx playwright test --project=UcpProtocol --workers=1 --retries=0 --reporter=list tests/UcpProtocol/{fulfillment,cartparity}.spec.ts
+          # Check the signed client and shop setup explicitly. The pinned plugin's
+          # release calendar expired on 2026-12-31, independently of this fixture.
+          npx playwright test --project=Signer --workers=1 --retries=0 --reporter=list
+          npx playwright test --project=Setup --workers=1 --retries=0 --reporter=list tests/Setup/{bootstrap,feed-provider-coverage,test-data,ucp-agent}.spec.ts
+          npx playwright test --no-deps --project=UcpProtocol --workers=1 --retries=0 --reporter=list tests/UcpProtocol/{fulfillment,cartparity}.spec.ts
       - if: always() && hashFiles('shopware/compose.yaml') != ''
         run: docker compose -f shopware/compose.yaml down

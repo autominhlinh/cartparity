@@ -11,16 +11,15 @@ function amount(rows: Row[], type: string) {
 }
 
 // Run only in the disposable acceptance stack. Never place an order.
-test('a second rate survives a reload and a rejected choice @UcpProtocol', async ({ TestDataService: data, UcpAgent }) => {
-    const base = data.baseConfig;
+test('a second rate survives a reload and a rejected choice @UcpProtocol', async ({ TestDataService: data, UcpAgent, SalesChannelBaseConfig: base }) => {
     const template = await data.AdminApiClient.get('./shipping-method/' + base.defaultShippingMethod);
     expect(template.ok()).toBeTruthy();
-    const { availabilityRuleId, deliveryTimeId } = (await template.json()).data;
+    const { availabilityRuleId, deliveryTimeId, taxType } = (await template.json()).data;
     const methods = [0, 5].map(price => {
         const id = crypto.randomUUID().replaceAll('-', '');
         return {
             id, active: true, name: 'Test ' + price, technicalName: 'test_' + id,
-            availabilityRuleId, deliveryTimeId,
+            availabilityRuleId, deliveryTimeId, taxType,
             prices: [{ calculation: 1, quantityStart: 0,
                 currencyPrice: [{ currencyId: base.currentCurrencyId, gross: price, net: price, linked: false }] }],
         };

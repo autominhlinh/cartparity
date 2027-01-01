@@ -37,6 +37,8 @@ Supply a complete fresh projection and an independently known USD or EUR currenc
 
 The [Playwright test](cartparity.spec.ts) uses the [plugin acceptance suite](https://github.com/shopware/agentic-commerce/tree/f3bbcf7f870ccc7a31f9b8e0a6ea2204c2f74005/tests/acceptance) on a disposable Shopware 6.7.17.1 instance. It creates two EUR rates, selects the second, reads the saved checkout, submits an unavailable option and reads again. No order is submitted. The test checks gross totals before excluding included tax from the additive projection. Use the [shopware job](../.github/workflows/checks.yml) on a fresh Linux runner with Docker. The bootstrap installs a shop with throwaway credentials. Never point it at an existing installation.
 
+The [first CI run](https://github.com/autominhlinh/cartparity/actions/runs/53085034583/job/164383341836) stopped before fulfillment because the plugin’s blocker review dates expired on 2026-12-31. This focused test runs the signer, shop setup and fulfillment specs separately. It does not certify the upstream release checklist.
+
 For the smaller mapper test, use a separate Composer project with shopware/core 6.7.17.1, ucp-php-sdk/core 1.0.0-rc1 and phpunit/phpunit 11.5.58. Pass its directory and the pinned plugin checkout as absolute paths. The commands below use PHP 8.4 with intl and sodium enabled by the launcher. Browser mode needs Python Playwright and Chrome.
 
 ```sh
