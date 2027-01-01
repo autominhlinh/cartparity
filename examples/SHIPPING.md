@@ -10,6 +10,35 @@ node examples/shipping-test.mjs
 
 These are source examples. The published 0.11.0 package predates them.
 
+## What changed when the total stayed at $80.40?
+
+The first parcel costs $5 plus 40 cents in tax. The second has a $5 service with a $5 delivery discount. Before the buyer picks it, the second parcel still needs a decision. After selection the checkout total stays at $80.40. Check the selected rate on each parcel.
+
+Run `node examples/spree-test.mjs` for isolated cases. The same checks run with the shipping examples in CI. From a test that already holds a synthetic Spree checkout, use this assertion for the two selected parcels above.
+
+```js
+import assert from 'node:assert/strict';
+import {readSpree} from './examples/spree.mjs';
+
+const result = readSpree(checkout, {currency:'USD', fresh:true});
+assert.equal(result.decision, 'MIXED');
+assert.deepEqual(result.parcels.map(p => p.total), [540, 0]);
+```
+
+Set `fresh` only after your test confirms the response belongs to the latest operation and contains the complete checkout. Supply the expected currency independently. The reader never requests a checkout or authorizes payment. Keep the full object out of logs.
+
+| Decision | Delivery evidence |
+| --- | --- |
+| FREE_SELECTED | Every selected option explicitly totals zero with no delivery credit. |
+| COVERED | All selected options total zero and at least one has a matching discount. |
+| MIXED | Some selected options cost money and some total zero. |
+| PRICED | All selected options cost money. |
+| REVIEW | Refresh the checkout or inspect an unsupported or inconsistent response. |
+
+This opt-in example targets [Spree's UCP projection](https://github.com/spree/spree/blob/79e3ed66b27f81499a91c7dea2937d075a206b34/packages/mcp/src/store/ucp.ts#L501-L565) and its [zero-row rule](https://github.com/spree/spree/blob/79e3ed66b27f81499a91c7dea2937d075a206b34/packages/mcp/src/store/ucp.ts#L879-L905). It supports USD and EUR on the 2026-08-25 schema, one shipping method, distinct lines per parcel, and delivery-only discounts. The only escalation it accepts is a buyer handoff for completion. A stale selection, another warning, a repeated line across parcels, coupon codes or a merchandise discount needs review. An omitted delivery row alone proves nothing. The reader checks the selected option totals, delivery cost, credits, tax floor, merchandise and order arithmetic. It cannot verify store policy, eligibility or how much tax applies to merchandise.
+
+A second control uses the [Reactionary Express example](https://github.com/Solteq/reactionary/blob/dee19c96cabae70d2309b93d66436c321589aee9/packages/ucp/src/lib/reactionary-ucp-checkout-session.spec.ts#L403-L441). Change EUR 10 + 15 to EUR 11 + 14 while leaving the chosen service at EUR 15. The sample reader changes from PRICED to REVIEW. This checks the shared price fields only. Both examples use fictional inputs and run without upstream packages.
+
 ## What the buyer can be told
 
 | Fictional case | What the evidence supports |
