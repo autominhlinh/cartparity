@@ -11,6 +11,8 @@ A $100 basket costs $95 either way. Did the shopper get the discount you promise
 
 **Can an agent promise free shipping?** [Try two $28 receipts](https://autominhlinh.github.io/cartparity/shipping.html) or [run the UCP and browser examples](examples/SHIPPING.md) from main. Move the same $5 discount between the flowers and delivery.
 
+**[Test a shopping agent on 30 receipts](https://autominhlinh.github.io/cartparity/benchmark.html)**. One total, three possible answers. Try a case, download questions or score a response in your browser. [See the two mistakes our rules made](BENCHMARK.md#results-on-the-fixed-set).
+
 ## Reproduce it in a fresh folder
 
 Use Node.js 22 or newer. The first command downloads the pinned package if needed and creates a fictional example. The next command writes a separate test input that repeats the failure.

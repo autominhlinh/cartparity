@@ -1,3 +1,4 @@
+import './benchmark-test.mjs';
 import './spree-test.mjs';
 import {compareUpdate, readUpdate} from './rows.mjs';
 import assert from 'node:assert/strict';
