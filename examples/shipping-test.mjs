@@ -1,3 +1,4 @@
+import './spree-test.mjs';
 import {compareUpdate, readUpdate} from './rows.mjs';
 import assert from 'node:assert/strict';
 import {describeShipping, shippingCases} from '../docs/shipping.mjs';
