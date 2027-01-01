@@ -95,3 +95,59 @@ for (const field of ['linked','settled','panel']) assert.equal(compareUpdate({..
 assert.equal(compareUpdate({...observation,enabled:false}).verdict,'HOLD');
 const wrong = {...reference,shipping:500,discount:500};
 assert.deepEqual(compareUpdate({...observation,update:wrong,panel:wrong}).fields,['shipping','discount']);
+
+import {readShipping} from '../docs/shipping.mjs';
+function profile(id, source, decision, change = () => {}) {
+  const {quote} = shippingCases()[id];
+  quote.currency = 'EUR';
+  change(quote,quote.fulfillment.methods[0].groups);
+  const saved = structuredClone(quote);
+  const value = readShipping(quote,{currency:'EUR',source});
+  assert.equal(value.decision, decision);
+  assert.equal(value.paymentAuthorized,false);
+  assert.deepEqual(quote,saved);
+  assert.equal(readShipping(quote,{currency:'USD',source}).decision,'REVIEW');
+}
+const sample = 'ucp-sample';
+const store = 'shopware';
+function splitFees(q,a,b) {
+  delete q.discounts;
+  q.totals = [{type:'subtotal',amount:2800},{type:'fulfillment',amount:a},
+    {type:'fulfillment',amount:b},{type:'total',amount:2800+a+b}];
+}
+profile('split',sample,'MIXED',q=>splitFees(q,0,500));
+profile('both',sample,'FREE_SELECTED',q=>splitFees(q,0,0));
+profile('split',sample,'REVIEW',q=>splitFees(q,100,400));
+profile('split',sample,'REVIEW',q=>splitFees(q,500,0));
+profile('split',sample,'REVIEW');
+profile('split',sample,'REVIEW',(q,g)=>{splitFees(q,0,500);g[1].line_item_ids=g[0].line_item_ids;});
+profile('partial',sample,'INCOMPLETE');
+profile('partial',sample,'REVIEW',q=>q.totals.push({type:'fulfillment',amount:0}));
+profile('both',store,'REVIEW',q=>splitFees(q,0,0));
+profile('standard',store,'FREE_SELECTED');
+profile('standard',store,'REVIEW',(q,g)=>{g[0].options[0].totals[0].currency='USD';});
+profile('standard',store,'REVIEW',q=>q.messages=[{}]);
+profile('standard',store,'REVIEW',q=>q.totals.push({type:'fulfillment',amount:0}));
+profile('standard','other','REVIEW');
+profile('standard',store,'REVIEW',(q,g)=>g[0].options[0].totals.push({type:'fee',amount:100}));
+profile('credit',store,'REVIEW');
+function merchandise(q) {
+  q.totals.find(x=>x.type==='discount').type='items_discount';
+  delete q.discounts;
+}
+profile('express',store,'PRICED',merchandise);
+profile('credit',store,'REVIEW',q=>{q.totals.find(x=>x.type==='discount').type='items_discount';});
+profile('express',store,'REVIEW',q=>{merchandise(q);q.totals.push({type:'discount',amount:-500});});
+profile('express',store,'REVIEW',q=>{merchandise(q);q.totals.at(-1).amount++;});
+profile('express',store,'REVIEW',q=>{merchandise(q);q.discounts={applied:[{amount:499,provisional:false}]};});
+profile('express',sample,'REVIEW',merchandise);
+profile('express',store,'PRICED',q=>{merchandise(q);q.discounts={applied:[{amount:500,provisional:false}]};});
+console.log('Shipping profiles and rejection controls passed.');
+
+function addSubtotal(groups, amount) {
+  groups[0].options[0].totals.unshift({type:'subtotal',amount});
+}
+profile('standard',sample,'FREE_SELECTED',(q,g)=>addSubtotal(g,0));
+profile('standard',sample,'REVIEW',(q,g)=>addSubtotal(g,1));
+profile('standard',store,'REVIEW',(q,g)=>addSubtotal(g,0));
+profile('standard',sample,'REVIEW',(q,g)=>{addSubtotal(g,0);addSubtotal(g,0);});

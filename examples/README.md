@@ -12,6 +12,40 @@ This runs 17 WooCommerce and 20 flower shop controls with no account, network or
 
 For the npm package run `npm install --ignore-scripts --save-exact cartparity@0.11.0` in an empty project, then `node node_modules/cartparity/examples/try.mjs`. For a new browser test see [the WooCommerce starter](../WOO.md).
 
+## Did the shop save my shipping choice?
+
+A rose ships free. The second parcel has no selection yet. The checkout can still show a zero delivery row. Ask about the other parcel before promising free delivery.
+
+Run `node examples/shipping-test.mjs` from the repository. For [the pinned UCP server](https://github.com/Universal-Commerce-Protocol/samples/tree/34c6ca8cbb03f42aeb1af40a5ca536580958c04b), use the Python setup below and run `"$PY" -IB "$CP/examples/checkout.py"` from its clean `rest/python/server` directory. The test seeds its own rates, reads back six updates and checks the previous selection after a rejection.
+
+| Choices | Delivery rows in cents | Basket | Decision |
+| --- | --- | --- | --- |
+| Standard, undecided | 0 | $18 | REVIEW |
+| Standard, Standard | 0, 0 | $18 | FREE_SELECTED |
+| Standard, Express | 0, 1500 | $33 | MIXED |
+
+Moving 100 cents from one row to the other keeps the sum. The test expects REVIEW. This sample emits rows in group order. Other providers may aggregate charges differently.
+
+```js
+import {readShipping} from './docs/shipping.mjs'
+const result = readShipping(freshProjection, {source:'ucp-sample',currency:'USD'})
+```
+
+Supply a complete fresh projection and an independently known USD or EUR currency. The reader assumes additive rows for these two pinned producers. It cannot establish freshness or authorize payment.
+
+### Shopware
+
+The [Playwright test](cartparity.spec.ts) uses the [plugin acceptance suite](https://github.com/shopware/agentic-commerce/tree/f3bbcf7f870ccc7a31f9b8e0a6ea2204c2f74005/tests/acceptance) on a disposable Shopware 6.7.17.1 instance. It creates two EUR rates, selects the second, reads the saved checkout, submits an unavailable option and reads again. No order is submitted. The test checks gross totals before excluding included tax from the additive projection. Use the [shopware job](../.github/workflows/checks.yml) on a fresh Linux runner with Docker. The bootstrap installs a shop with throwaway credentials. Never point it at an existing installation.
+
+For the smaller mapper test, use a separate Composer project with shopware/core 6.7.17.1, ucp-php-sdk/core 1.0.0-rc1 and phpunit/phpunit 11.5.58. Pass its directory and the pinned plugin checkout as absolute paths. The commands below use PHP 8.4 with intl and sodium enabled by the launcher. Browser mode needs Python Playwright and Chrome.
+
+```sh
+node examples/shopware-test.mjs "$DEPENDENCIES" "$PLUGIN"
+python -IB examples/checkout.py --browser "$DEPENDENCIES" "$PLUGIN"
+```
+
+The mapper test uses fixed carts and a stub context. The browser intercepts all requests. Neither replaces the saved checkout test.
+
 ## WooCommerce and Playwright
 
 Use a new guest context on a disposable English Cart Block store. Disable outgoing mail, external requests and payment. Set prices and displays to USD excluding tax. Use a single package with two taxable flat rates. Set the tax to 10% for both the discounted items and shipping.

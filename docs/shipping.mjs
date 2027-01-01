@@ -1,4 +1,4 @@
-// A narrow USD checkout projection for the seven examples in UCP #1339.
+// The original USD examples and an opt-in USD/EUR reader for two pinned producers.
 // This isn't a checkout validator. Call it on a fresh, complete projection only.
 const target = '$.totals[?@.type == "fulfillment"]';
 const cents = n => Number.isSafeInteger(n) && n >= 0;
@@ -25,9 +25,13 @@ function unpack(group) {
 }
 
 export function describeShipping(quote) {
+  return classify(quote, 'USD');
+}
+
+function classify(quote, expected) {
   try {
     const {currency, totals, fulfillment, discounts} = quote;
-    if (currency !== 'USD' || !Array.isArray(totals) || !unique(totals.map(r => r.type))) return review();
+    if (currency !== expected || !Array.isArray(totals) || !unique(totals.map(r => r.type))) return review();
     const amounts = new Map();
     for (const {type, amount} of totals) {
       if (!['subtotal','fulfillment','discount','tax','total'].includes(type) ||
@@ -120,4 +124,64 @@ export function shippingCases() {
     partial: make('Second package undecided', ['standard',null], null),
     both: make('Both packages on Standard', ['standard','standard'], 0)
   };
+}
+
+// Call only for a complete projection with a known producer and currency.
+// Repeated delivery rows are ordered by selected group in the pinned sample.
+export function readShipping(quote, {source, currency} = {}) {
+  try {
+    if (!['ucp-sample','shopware'].includes(source) ||
+        !['USD','EUR'].includes(currency) || quote.currency !== currency ||
+        (quote.messages !== undefined && (!Array.isArray(quote.messages) || quote.messages.length)) ||
+        quote.ucp?.status === 'error') return review();
+    const rows = quote.totals;
+    const fees = rows.filter(r => r.type === 'fulfillment');
+    const other = rows.filter(r => r.type !== 'fulfillment');
+    if (rows.some(r => r.currency !== undefined && r.currency !== currency) ||
+        !unique(other.map(r => r.type))) return review();
+    const method = quote.fulfillment.methods[0];
+    if (quote.fulfillment.methods.length !== 1 || method.type !== 'shipping') return review();
+    if (method.groups.some(g => g.options.some(o =>
+        (o.currency !== undefined && o.currency !== currency) ||
+        o.totals.some(r => r.currency !== undefined && r.currency !== currency)))) return review();
+    for (const group of method.groups) for (const option of group.options) {
+      const prices = option.totals;
+      if (prices.length === 1 && prices[0].type === 'total') continue;
+      if (source !== 'ucp-sample' || prices.length !== 2 ||
+          prices[0].type !== 'subtotal' || prices[1].type !== 'total' ||
+          prices[0].amount !== prices[1].amount) return review();
+    }
+    const groups = method.groups.map(unpack);
+    const picked = groups.filter(p => p.selectedCents !== null);
+    if (source === 'shopware' && groups.length !== 1) return review();
+    let totals = rows;
+    if (source === 'ucp-sample') {
+      if ((fees.length && fees.length !== picked.length) ||
+          fees.some((r,i) => r.amount !== picked[i].selectedCents) ||
+          (fees.length && picked.length !== groups.length)) return review();
+      if (fees.length > 1) {
+        if (quote.discounts?.applied?.length || other.some(r => r.type === 'discount')) return review();
+        totals = [...other,price('fulfillment',fees.reduce((a,r) => a+r.amount,0))];
+      }
+    }
+    let discounts = quote.discounts;
+    if (source === 'shopware' && other.some(r => r.type === 'discount')) return review();
+    const item = other.find(r => r.type === 'items_discount');
+    if (item) {
+      // Merchandise reductions never prove a shipping credit.
+      if (source !== 'shopware' || !cents(-item.amount) || item.amount >= 0 ||
+          other.some(r => r.type === 'discount')) return review();
+      if (discounts !== undefined) {
+        const applied = discounts.applied;
+        if (!Array.isArray(applied) || applied.length !== 1 ||
+            applied[0].amount !== -item.amount || applied[0].provisional !== false ||
+            (applied[0].allocations !== undefined && (!Array.isArray(applied[0].allocations) || applied[0].allocations.length))) return review();
+      }
+      totals = rows.map(r => r === item ? price('discount',r.amount) : r);
+      discounts = undefined;
+    }
+    return classify({...quote, totals, discounts},currency);
+  } catch {
+    return review();
+  }
 }
