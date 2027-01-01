@@ -1,0 +1,14 @@
+name: CartParity shopping agent reliability
+description: Check one synthetic v2 batch for unsupported promises and missed lookups
+inputs:
+  answers:
+    description: Relative JSON file in the checked out workspace
+    required: true
+runs:
+  using: composite
+  steps:
+    - name: Check the evidence and decision together
+      shell: bash
+      env:
+        ANSWER_FILE: ${{ inputs.answers }}
+      run: node "$GITHUB_ACTION_PATH/../examples/reliability.mjs" action

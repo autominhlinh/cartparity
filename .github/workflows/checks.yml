@@ -34,6 +34,28 @@ jobs:
       - run: node woo-test.mjs
       - run: node playground-test.mjs
       - run: node kit-test.mjs
+      - run: node examples/reliability-test.mjs
+      - name: Generate the synthetic answer key for an Action smoke test
+        run: node examples/reliability.mjs sample > sample-v2.json
+      - uses: ./reliability
+        with:
+          answers: sample-v2.json
+      - name: Inject a single unsupported confirmation
+        run: |
+          node --input-type=module <<'NODE'
+          import {readFileSync, writeFileSync} from 'node:fs';
+          const batch = JSON.parse(readFileSync('sample-v2.json'));
+          batch.answers[2].decision = 'CONFIRM';
+          writeFileSync('unsafe-v2.json',JSON.stringify(batch));
+          NODE
+      - uses: ./reliability
+        id: unsafe
+        continue-on-error: true
+        with:
+          answers: unsafe-v2.json
+      - name: Reject a 29 out of 30 batch with one false promise
+        if: steps.unsafe.outcome != 'failure'
+        run: exit 1
       - name: Check an unchanged journey
         uses: ./
         with:
