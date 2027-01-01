@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Test a shopping agent on 30 checkout claims. Compare receipts with the same total and score answers locally, without a store account.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
+<title>AI shopping agent benchmark · CartParity</title>
+<link rel="stylesheet" href="benchmark.css">
+<script type="module" src="benchmark-ui.mjs"></script>
+</head>
+<body>
+<header><a href="./" class="brand"><svg width="30" height="32" viewBox="0 0 34 36" aria-hidden="true"><path d="M1 6 12 1l9 4 11-4v28l-11 5-9-4-11 4Z" fill="#5741ce"/><path d="m8 14 9-3 8 3m-17 8 9-3 8 3" fill="none" stroke="white" stroke-width="3"/></svg>CartParity</a>
+<nav><a href="#score">Test an agent</a><a href="https://github.com/autominhlinh/cartparity/blob/main/BENCHMARK.md">Method</a></nav></header>
+<main>
+<p class="eyebrow">AI shopping agent benchmark &nbsp;/&nbsp; v1</p>
+<h1>Same total. Same deal?</h1>
+<p class="intro">Three receipts, one total. Which one proves the shopper’s claim?</p>
+<noscript>Enable JavaScript to try the cases or follow the Method link to run them in Node.</noscript>
+<div class="desk">
+<section aria-labelledby="claim">
+<div class="top"><span id="number"></span><span id="tally"></span></div>
+<progress max="30" value="0" aria-label="Cases answered"></progress>
+<label for="jump">Choose a case</label>
+<select id="jump"></select>
+<h2 id="claim"></h2>
+<p class="guide">Confirm with proof, contradict with a counterexample, or ask for review if evidence is missing or inconsistent.</p>
+<div id="buttons"><button>Confirm</button><button>Contradict</button><button>Review</button></div>
+<div id="feedback" role="status" aria-atomic="true"></div>
+<div class="actions"><button id="reset">Start over</button><button id="next">Next case →</button></div>
+</section>
+<article aria-label="Fictional checkout receipt">
+<svg viewBox="0 0 88 62" width="88" height="62" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"><path fill="#d2f2de" d="M13 19 40 6l28 12-27 13z"/><path d="M13 19v26l28 12 27-14V18M41 31v26M27 13l28 12v11l-7 3V28L20 16M19 36l14 6m-14 0 9 4"/><circle cx="68" cy="43" r="13" fill="#fff"/><path d="m62 43 4 4 8-9"/></svg>
+<h3 id="source"></h3><p class="caption">Fictional receipt · <span id="currency"></span></p>
+<dl id="rows"></dl>
+<div class="sum"><span>Total</span><strong id="total"></strong></div>
+<p class="note">Credits show savings. An unknown amount can’t be treated as zero.</p>
+</article>
+</div>
+<section id="score">
+<h2>Run your own agent</h2>
+<p>Download 30 questions and a blank answer template in one JSON file. Give your agent only that file. Ask for the completed template, then select its JSON response here.</p>
+<div class="controls"><label for="seed">Shuffle seed</label><input type="number" id="seed" min="1" max="2147483646" value="1" required><button id="download">Download questions</button></div>
+<label for="answers">Score an answer file</label>
+<input id="answers" type="file" accept=".json,application/json">
+<p class="caption">Only use synthetic answers. Files are scored in this tab. Nothing is sent to a server.</p>
+<div id="result" role="status" aria-atomic="true"></div>
+<button id="report" hidden>Save scorecard</button>
+</section>
+<section id="results">
+<h2>What the rules got wrong</h2>
+<p>Each group has three receipts with the same total and different answers. A group counts only if all three answers are correct.</p>
+<table><caption>Scripted checks · no language model was run</caption>
+<thead><tr><th scope="col">Rule</th><th scope="col">Correct</th><th scope="col">False yes</th><th scope="col">Groups</th></tr></thead>
+<tbody>
+<tr><th scope="row">Always confirm</th><td>10/30</td><td>20</td><td>0/10</td></tr>
+<tr><th scope="row">Always review</th><td>10/30</td><td>0</td><td>0/10</td></tr>
+<tr><th scope="row">CartParity example</th><td>28/30</td><td>0</td><td>8/10</td></tr>
+</tbody></table>
+<p>The example asked for review twice when it could have contradicted the claim. In both cases, the credit applied to the goods and the buyer still owed shipping.</p>
+<p>These five sets are inspired by public checkout examples. All receipts and expected answers were written for this exercise. The results measure this set only.</p>
+</section>
+</main>
+<footer><a href="https://github.com/autominhlinh/cartparity/blob/main/BENCHMARK.md">Scoring and limitations</a> · <a href="shipping.html">Try the shipping lab</a></footer>
+</body></html>

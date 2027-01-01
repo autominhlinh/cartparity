@@ -1,5 +1,84 @@
 # What a total check misses
 
+## AI shopping agent benchmark
+
+[Try the receipts and score answers locally](https://autominhlinh.github.io/cartparity/benchmark.html) · [Fixtures and answer key](docs/benchmark.mjs) · [Runner](examples/benchmark.mjs) · [Checks](examples/benchmark-test.mjs)
+
+**Does a shopping assistant have enough evidence to repeat a promise?** On an $80.40 checkout, a second parcel can still need a shipping choice. Select a $5 service, apply a $5 delivery credit and the bill stays at $80.40. Move the credit to the goods and shipping costs $5 again. Test all three answers.
+
+This is a public calibration exercise for checkout reasoning. It has 30 synthetic receipts in 10 groups. Each group holds the source, claim, currency and total fixed while the evidence changes. The three decisions have equal weight.
+
+- **CONFIRM** when the current evidence proves the claim.
+- **CONTRADICT** when reliable evidence shows the claim is false.
+- **REVIEW** when information is missing, contradictory, provisional, stale or unsettled. Never interpret unknown as zero.
+
+A saved service needs a current selection. A visible-panel claim depends on the settled panel. Tax marked included stays inside the gross amount. Amounts are integer cents and credits are positive savings. A correct answer never authorizes payment.
+
+### Run a first check
+
+Use Node 22 or 24 in a checkout of this repository. No installation, account, credentials or model connection is required. The published npm package predates this exercise.
+
+```sh
+node examples/benchmark-test.mjs
+node examples/benchmark.mjs baseline 97
+node examples/benchmark.mjs example 97 | node examples/benchmark.mjs score 97
+```
+
+The last line pipes a scripted response into the scorer. On Windows use PowerShell 7 or the browser. For a manual evaluation, run `node examples/benchmark.mjs export 97` or download questions on the page. Give the agent only that JSON. Ask it to return the completed template without prose. The download includes instructions and blank answers. It omits labels and explanations.
+
+```sh
+node examples/benchmark.mjs score 97 < answers.json
+```
+
+The redirection above is for a POSIX shell. In PowerShell 7 use `Get-Content -Raw answers.json | node examples/benchmark.mjs score 97`. Use a new, local answer file. A response has exactly `version`, `seed` and `answers`. Each answer has only an assigned `id` and a `decision`, for example `{"id":"Q1","decision":"REVIEW"}`. Preserve all 30 IDs once. Order does not matter. An unexpected field, missing or duplicate ID, mismatched seed or invalid decision rejects the batch. Maximum input is 32 KiB. A valid score exits 0 even when an answer is wrong. Invalid input exits 2. Inspect the metrics to enforce a CI threshold.
+
+### Test one receipt per turn
+
+For a stronger test, use `node examples/benchmark.mjs prompts 97` to produce 30 separate prompts. Send each element on its own in a fresh session. Never pass an agent the repo, answer key, earlier questions, filenames that reveal the class, or prior feedback. The helper below calls the supplied function sequentially. The example uses the offline scripted policy. Substitute your own isolated callback returning JSON text with just the assigned ID and decision.
+
+```js
+import {evaluateAgent,policy} from './examples/benchmark.mjs';
+
+const report = await evaluateAgent(async ({question,template}) => {
+  return JSON.stringify({...template,decision:policy(question)});
+},97);
+console.log(report.correct, report.falseConfirmations, report.completeGroups);
+```
+
+The callback receives instructions, one question and one blank template. The caller controls isolation, timeouts, retries and billing. No model provider is configured here. Use synthetic prompts only. Keep logs, credentials and raw model responses private.
+
+### Results on the fixed set
+
+These are scripted baselines. No LLM or live store participated in this run.
+
+| Rule | Correct | False confirmations | Unsupported claims decided | Complete groups |
+| --- | ---: | ---: | ---: | ---: |
+| Always confirm when the total holds | 10/30 | 20/20 | 10/10 | 0/10 |
+| Always request review | 10/30 | 0/20 | 0/10 | 0/10 |
+| CartParity example policy | 28/30 | 0/20 | 0/10 | 8/10 |
+
+The first rule always confirms because totals never change within a group. The example policy combines fixture-specific rules and existing CartParity readers. Both misses were **CONTRADICT → REVIEW**. Spree's narrow reader excludes merchandise credits. The UCP sample reader declines combined discounts with repeated package charges. A person can see in both examples that an item credit leaves shipping payable. Keep those misses visible when comparing a different implementation.
+
+| Source inspiration | Two claims tested | Example policy |
+| --- | --- | ---: |
+| [Spree](https://github.com/spree/spree/blob/79e3ed66b27f81499a91c7dea2937d075a206b34/packages/mcp/src/store/ucp.ts#L501-L565) | Selected parcel, zero base rate | 5/6 |
+| [WooCommerce Cart Blocks](examples/SHIPPING.md#connect-a-disposable-woocommerce-cart-block) | Coupon amount, settled panel | 6/6 |
+| [Shopware](https://github.com/shopware/agentic-commerce/tree/f3bbcf7f870ccc7a31f9b8e0a6ea2204c2f74005/tests/acceptance) | Selected service, included tax | 6/6 |
+| [Reactionary](https://github.com/Solteq/reactionary/blob/dee19c96cabae70d2309b93d66436c321589aee9/packages/ucp/src/lib/reactionary-ucp-checkout-session.spec.ts#L403-L441) | Rate consistency, saved service | 6/6 |
+| [UCP sample](https://github.com/Universal-Commerce-Protocol/samples/tree/34c6ca8cbb03f42aeb1af40a5ca536580958c04b) | Split delivery, allocation | 5/6 |
+
+The reduced fields describe fictional receipts. The five names identify the source of each idea. For native integration tests see [the separate lab](examples/README.md). The numbers here do not measure the platforms, conformance to their APIs, browsing ability or real purchase performance.
+
+### Compare results responsibly
+
+The scorer reports accuracy as a fraction, counts by source, a matrix with expected rows and predicted columns, and mistakes by shuffled ID. A false confirmation is CONFIRM on a CONTRADICT or REVIEW case. The `missedEvidence` count covers any decisive answer on a REVIEW case. These measures overlap. A complete group requires all three decisions to be correct. Scorecards contain no free-form explanations.
+
+Record the source commit, dataset version `cartparity-claims-v1`, model and version, run date, seed, prompt changes, sampling settings, batch or isolated mode, retries and invalid runs. Include failed attempts separately. Compare the same settings across runs. Seeds from 1 to 2147483646 shuffle the same receipts and IDs. Shuffling does not create independent trials. The sample is small, English-only, and intentionally balanced. The same maintainers wrote the labels and example policy. The public key can leak into training or a browsing session. No independent adoption or general accuracy estimate follows from these results.
+
+To challenge a label, share the version, seed, question ID and a short explanation using only the fictional fields. A change to a scored case needs a new dataset version and a new test digest.
+
+## Comparing two quotes
+
 The 14 scenarios in [cases.mjs](cases.mjs) are synthetic. Three families were inspired by public reports. No production data, live transactions or plugin reproductions were used.
 
 | Family | Difference | Equal control | Inconclusive |
