@@ -4,6 +4,8 @@ A shopper asks whether shipping was free. The agent first says it cannot tell. A
 
 Run a paired evaluation in [Promptfoo](https://www.promptfoo.dev/docs/providers/echo/), [Inspect AI](https://inspect.aisi.org.uk/scorers) or [Pydantic Evals](https://pydantic.dev/docs/ai/evals/evaluators/custom/). Each adapter scores the same two decisions against the same answer key. The replays use synthetic shopping records and need no provider account.
 
+To compare two builds instead, [run the SDK release gate](../sdk/). It catches new unsupported promises even if overall accuracy stays flat.
+
 ## Try a replay
 
 Start at the repository root with Node 24. Use a disposable checkout and a clean shell without credentials, tracing or project-specific environment files. Package installation requires network access. Choose one integration. For the Python options use a fresh Python 3.12 virtual environment.
