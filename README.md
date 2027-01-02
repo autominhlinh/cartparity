@@ -11,7 +11,7 @@ A $100 basket costs $95 either way. Did the shopper get the discount you promise
 
 **Can an agent promise free shipping?** [Try two $28 receipts](https://autominhlinh.github.io/cartparity/shipping.html) or [run the UCP and browser examples](examples/SHIPPING.md) from main. Move the same $5 discount between the flowers and delivery.
 
-**[Would a second look help?](https://autominhlinh.github.io/cartparity/recovery.html)** Replay three local models before and after another lookup. [Run the regression probes](RECOVERY.md) against pinned retail examples from Shopify, Anthropic and τ²-Bench.
+**[Would a second look help?](https://autominhlinh.github.io/cartparity/recovery.html)** Replay three local models before and after another lookup. [Score your own agent with Promptfoo, Inspect AI or Pydantic Evals](examples/evals/). [Run the regression probes](RECOVERY.md) against pinned retail examples from Shopify, Anthropic and τ²-Bench.
 
 **[Can I get $30 back?](https://autominhlinh.github.io/cartparity/reliability.html)** Replay two small Qwen models choosing evidence and judging claims. Inspect the $25 refund limit they missed, then [test your agent in CI](BENCHMARK.md#check-your-own-agent).
 
