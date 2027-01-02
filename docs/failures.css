@@ -1,0 +1,36 @@
+*{box-sizing:border-box}
+body{margin:auto;padding:0 5%;max-width:1230px;background:#f8f8f4;color:#201f33;font:17px/1.5 system-ui,sans-serif}
+header,.brand,#mode,#result{display:flex;align-items:center;gap:10px}
+header{justify-content:space-between;padding:24px 0;border-bottom:1px solid #d7d6de}
+a{color:#4936b7;text-underline-offset:.22em}
+.brand{font-weight:760;text-decoration:none;color:inherit;font-size:21px;letter-spacing:-.8px}
+main{padding:4vw 0}
+.label{color:#5240bc;letter-spacing:.1em;text-transform:uppercase;font:700 .8rem/1.5 monospace;margin:0 0 10px}
+h1,h2{letter-spacing:-.045em;line-height:1.09;margin:0}
+h1{font-size:clamp(2.5rem,5vw,4.4rem);max-width:16em}
+h2{font-size:clamp(1.6rem,3vw,2.3rem)}
+.lead,footer p{max-width:63ch;color:#555363}
+.lead{font-size:1.15em}
+.grid{display:grid;grid-template-columns:31% 1fr;margin:38px 0;gap:2%}
+button{font:inherit;font-weight:600;border:0;background:none;color:inherit;cursor:pointer;padding:12px 14px;border-radius:8px}
+#menu button{display:block;text-align:left;width:100%;white-space:pre-wrap;margin-bottom:3px}
+button:hover{background:#eeebfa}
+button[aria-pressed=true]{background:#322671;color:white}
+:focus-visible{outline:3px solid #be4c24;outline-offset:3px}
+article{border:1px solid #d8d6e2;border-radius:15px;padding:clamp(16px,3vw,38px);background:white;min-width:0}
+#mode{flex-wrap:wrap;font-size:.92em;gap:4px}
+#mode button{border:1px solid #d8d6e2}
+ol{padding:0;list-style-position:inside}
+li{border-bottom:1px solid #dddee4;padding:12px 0;color:#59556d}
+li strong{display:inline-block;color:#211f30;min-width:6em}
+code{display:inline-block;font-size:.88em;margin-right:12px;overflow-wrap:anywhere}
+#result{padding:16px;border-left:5px solid;border-radius:5px;align-items:baseline}
+.Fail{background:#fff1eb;color:#873212}
+.Pass{background:#e3f7ef;color:#11563c}
+.Review{background:#fff5cf;color:#674412}
+#source{display:inline-block;margin-top:18px}
+#source[hidden]{display:none}
+footer{border-top:1px solid #cfced8;padding:32px 0}
+pre{background:#242034;color:white;width:fit-content;max-width:100%;padding:14px 18px;white-space:pre-wrap;overflow-wrap:anywhere;border-radius:8px}
+@media(max-width:800px){.grid{display:block;margin:22px 0}nav{margin-bottom:20px}#menu button{padding:9px;font-size:16px}#mode button{padding:10px}#result{display:block}#status{display:block}main{padding-top:30px}}
+@media(max-width:460px){header{font-size:.85em}.brand{font-size:18px;gap:4px}#mode button{padding:10px 6px;font-size:14px}li strong{display:block}code{display:block}li{list-style:none}}

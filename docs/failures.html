@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Replay five shopping agent failures. Compare a stale correction, a mismatched item and three synthetic controls against repaired traces.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Agent Failure Lab · CartParity</title>
+<link rel="stylesheet" href="failures.css">
+<script type="module" src="failures.mjs"></script>
+</head>
+<body>
+<header><a href="./" class="brand"><svg width="30" height="32" viewBox="0 0 34 36" aria-hidden="true"><path d="M1 6 12 1l9 4 11-4v28l-11 5-9-4-11 4Z" fill="#5741ce"/><path d="m8 14 9-3 8 3m-17 8 9-3 8 3" fill="none" stroke="white" stroke-width="3"/></svg>CartParity</a>
+<a href="recovery.html">Benchmark</a></header>
+<main>
+<p class="label">Agent Failure Lab &nbsp; / &nbsp; 02</p>
+<h1>What changed between calls?</h1>
+<p class="lead">Follow a shopping request across tool calls. Compare what went wrong with a repair, then see what happens when a step goes missing.</p>
+<noscript>Enable JavaScript for replay or read the linked test report below.</noscript>
+<div class="grid">
+<nav aria-label="Pick a case" id="menu"></nav>
+<article aria-labelledby="title">
+<p class="label" id="origin"></p>
+<h2 id="title"></h2>
+<p id="question"></p>
+<div id="mode" role="group" aria-label="Trace">
+<button id="original">Original</button><button id="repair">Repaired</button><button id="missing">Missing step</button>
+</div>
+<ol id="steps"></ol>
+<p><strong>Shortcut</strong> &nbsp;<span id="shortcut"></span></p>
+<div id="result" role="status" aria-atomic="true"><strong id="status"></strong><span id="why"></span></div>
+<a id="source" hidden>Inspect the proposed fix on GitHub ↗</a>
+</article>
+</div>
+<footer>
+<h2>Try it in your test suite</h2>
+<p>The first two cases reconstruct local tests on pinned public code. The other three are invented controls. All five use fictional carts. The replay runs in this tab.</p>
+<pre>node examples/failures/workflow-test.mjs</pre>
+<a href="https://github.com/autominhlinh/cartparity/tree/main/examples/failures#workflow-lab">Read the results and reproduce the tests ↗</a>
+</footer>
+</main>
+</body>
+</html>
