@@ -1,5 +1,7 @@
 # Agent Failure Lab
 
+[Add a Python assertion to your test](ADOPTION.md) or compare the same LangGraph trace with and without a line check.
+
 ## Workflow lab
 
 [Open the interactive replay](https://autominhlinh.github.io/cartparity/failures.html) or run the fast check from the repository root with Node 22 or 24.

@@ -11,6 +11,8 @@ A $100 basket costs $95 either way. Did the shopper get the discount you promise
 
 **Can an agent promise free shipping?** [Try two $28 receipts](https://autominhlinh.github.io/cartparity/shipping.html) or [run the UCP and browser examples](examples/SHIPPING.md) from main. Move the same $5 discount between the flowers and delivery.
 
+[Check one cart update in Python](examples/failures/ADOPTION.md). Catch a change to the wrong line, even when the SKU and total match. Copy one file with no dependencies.
+
 **[Replay a shopping agent workflow](https://autominhlinh.github.io/cartparity/failures.html)** Why does an agent still ask for a smaller quantity after the shopper fixed it? Try five cases in the browser.
 
 **[Agent Failure Lab](examples/failures/)** A CNY 5 shipping fee disappears behind a CNY 5 discount. Reproduce the checkout card, a one-cent error and two more cases with one command.
