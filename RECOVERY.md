@@ -6,6 +6,8 @@ A $29.99 order changed payment methods. The first charge was refunded and a seco
 
 This is a reproduction of [τ²-Bench #685](https://github.com/sierra-research/tau2-bench/issues/685) in a public test fixture. There is an [existing proposed fix](https://github.com/sierra-research/tau2-bench/pull/795). No money moved.
 
+[Run a paired evaluation with Promptfoo, Inspect AI or Pydantic Evals](examples/evals/). Check every decision against the v3 scorer or connect a local agent.
+
 ## Start with the integrations
 
 Run `node examples/recovery-test.mjs` with Node 22 or 24 from this checkout. It checks the recorded predictions and exercises stripped synthetic observations on every PR. The three upstream Python modules below were also run locally on 2 January 2027 UTC. A separate read-only Linux matrix runs the upstream modules against pinned revisions. No CI step calls a model.

@@ -36,6 +36,7 @@ jobs:
       - run: node kit-test.mjs
       - run: node examples/reliability-test.mjs
       - run: node examples/recovery-test.mjs
+      - run: node examples/evals/check.mjs
       - name: Generate the synthetic answer key for an Action smoke test
         run: node examples/reliability.mjs sample > sample-v2.json
       - uses: ./reliability
@@ -88,6 +89,47 @@ jobs:
       - name: Check the expected rejection
         if: steps.mismatch.outcome != 'failure' || steps.mismatch.outputs.verdict != 'DIFF'
         run: exit 1
+  agent-evals:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        framework: [inspect, pydantic, promptfoo]
+    env:
+      LOGFIRE_SEND_TO_LOGFIRE: 'false'
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        if: matrix.framework != 'promptfoo'
+        with:
+          python-version: '3.12'
+      - if: matrix.framework == 'inspect'
+        run: 'python -m pip install --only-binary=:all: inspect-ai==0.3.299'
+      - if: matrix.framework == 'pydantic'
+        run: 'python -m pip install --only-binary=:all: pydantic-evals==2.85.0'
+      - if: matrix.framework == 'promptfoo'
+        run: npm install --prefix examples/evals --ignore-scripts --no-save --no-audit --no-fund --package-lock=false promptfoo@0.128.0
+      - name: Compare 99 paired decisions against the v3 scorer
+        env:
+          FRAMEWORK: ${{ matrix.framework }}
+        run: |
+          for name in qwen3 qwen25 smollm2; do
+            if [ "$FRAMEWORK" = promptfoo ]; then
+              node examples/evals/promptfoo.mjs "$name"
+            else
+              python examples/evals/verify.py "$FRAMEWORK" "$name"
+            fi
+          done
   recovery-fixtures:
     runs-on: ubuntu-24.04
     timeout-minutes: 8
