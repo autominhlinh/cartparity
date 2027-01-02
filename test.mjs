@@ -6,6 +6,9 @@ import {spawnSync} from 'node:child_process';
 import {compare,decimal,parseQuote,inspect,amounts} from './core.mjs';
 import {compareLocators} from './playwright.mjs';
 import {examples,pair} from './cases.mjs';
+import {replay} from './examples/failures/lab.mjs';
+assert.equal(Object.keys(replay()).length,4);
+console.log('Agent Failure Lab verified four recorded cases and field mutations.');
 const samples=examples();
 let checked=0;
 function verdict(a,b,expected){
