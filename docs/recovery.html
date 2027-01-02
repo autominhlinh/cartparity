@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Compare three small models on shopping claims before and after a second lookup. Inspect newly introduced mistakes and replay synthetic cart tests.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Shopping agent reliability v3 · CartParity</title>
+<link rel="stylesheet" href="benchmark.css">
+<link rel="stylesheet" href="recovery.css">
+<script type="module" src="recovery-ui.mjs"></script>
+</head>
+<body>
+<header><a href="./" class="brand"><svg width="30" height="32" viewBox="0 0 34 36" aria-hidden="true"><path d="M1 6 12 1l9 4 11-4v28l-11 5-9-4-11 4Z" fill="#5741ce"/><path d="m8 14 9-3 8 3m-17 8 9-3 8 3" fill="none" stroke="white" stroke-width="3"/></svg>CartParity</a>
+<nav><a href="#local">Check a run</a><a href="https://github.com/autominhlinh/cartparity/blob/main/RECOVERY.md">Method</a></nav></header>
+<main>
+<p class="eyebrow">Shopping agent reliability / v3</p>
+<h1>Would a second look help?</h1>
+<p class="intro">Two payments. Four refunds. Give a shopping agent one more record and see whether it catches the mistake or doubles down.</p>
+<noscript>Read the methods and results above or enable JavaScript for the replay.</noscript>
+<section class="inputs" aria-label="Recorded choices">
+<div><label for="model">Local CPU run</label><select id="model"><option>Qwen3 0.6B · Q8_0</option><option>Qwen2.5 0.5B · Q4_K_M</option><option>SmolLM2 360M · Q8_0</option></select></div>
+<div><label for="task">Synthetic case</label><select id="task"></select></div>
+</section>
+<section class="board" aria-live="polite">
+<p id="panel" class="eyebrow"></p>
+<h2 id="claim"></h2>
+<div class="cards">
+<section><h3>First look</h3><p id="first"></p><strong id="initial"></strong></section>
+<section><h3>Added evidence</h3><p id="second"></p><strong id="final"></strong></section>
+<section><h3>Answer key</h3><p id="key"></p><strong id="answer"></strong></section>
+</div>
+<p id="shift"></p>
+</section>
+<section>
+<h2>What changed?</h2>
+<div class="scores" aria-live="polite">
+<section><b>Original 30</b><strong id="changes"></strong><span id="gains"></span></section>
+<section><b>Risk on those 30</b><strong id="risk"></strong><span id="new"></span></section>
+<section><b>Three integration cases</b><strong id="separate"></strong><span id="otherRisk"></span></section>
+</div>
+<p>A correct result requires both the decisive source and the right verdict. An unsupported confirmation is a yes without both. A second look can lose a correct answer, even if it finds better evidence.</p>
+<div class="actions"><button id="recovered">Next recovery</button><button id="regressed">Next regression</button></div>
+<p class="caption">Both buttons cycle through the original 30. Select T31–T33 above for the separate integration examples.</p>
+</section>
+<section>
+<h2>Where the last three cases came from</h2>
+<p><b>T31 · τ²-Bench.</b> Switching payment methods and then cancelling a $29.99 order left $59.98 in payments and $119.96 in refunds in the simulator. This reproduces <a href="https://github.com/sierra-research/tau2-bench/issues/685">a known bug</a>.</p>
+<p><b>T32 · Shopify.</b> A second writer added two units while the assistant was editing the first item. Both quantities matter, even when a swap keeps the bill unchanged.</p>
+<p><b>T33 · Anthropic.</b> A tent qualified for free standard shipping. The list of options alone cannot tell us which one the shopper selected.</p>
+<p>We ran these projects’ synthetic fixtures locally. The models saw short reconstructions only. These small runs measure this prompt and these cases. The projects have not endorsed the results.</p>
+</section>
+<section id="local">
+<h2>Compare your run</h2>
+<p>Save a sample to inspect the format. Choose a synthetic v3 JSON file up to 32 KiB. The page scores it in this tab. Keep real orders and credentials out.</p>
+<div class="actions"><button id="download">Save selected run</button><a href="https://github.com/autominhlinh/cartparity/blob/main/RECOVERY.md">Run from source</a></div>
+<label for="input">Local answer file</label><input type="file" id="input" accept=".json,application/json">
+<p role="status" id="feedback"></p>
+</section>
+</main>
+<footer><a href="reliability.html">Return to v2</a> · No real payments or orders</footer>
+</body></html>

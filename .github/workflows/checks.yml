@@ -35,6 +35,7 @@ jobs:
       - run: node playground-test.mjs
       - run: node kit-test.mjs
       - run: node examples/reliability-test.mjs
+      - run: node examples/recovery-test.mjs
       - name: Generate the synthetic answer key for an Action smoke test
         run: node examples/reliability.mjs sample > sample-v2.json
       - uses: ./reliability
@@ -87,6 +88,84 @@ jobs:
       - name: Check the expected rejection
         if: steps.mismatch.outcome != 'failure' || steps.mismatch.outputs.verdict != 'DIFF'
         run: exit 1
+  recovery-fixtures:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - suite: tau
+            repository: sierra-research/tau2-bench
+            revision: 9826b62bc1ef4d00e70339c0d84a083d7e35ec79
+          - suite: shopify
+            repository: Shopify/claude-for-commerce-examples
+            revision: d68c7fa24f26ab138d8b4ccdd0488db140a6bfe6
+          - suite: anthropic
+            repository: anthropics/commerce-agents
+            revision: fdb88e34c4e414671fc87a5df2018ebe3bf1e81d
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12'
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: ${{ matrix.repository }}
+          ref: ${{ matrix.revision }}
+          path: fixture
+          persist-credentials: false
+      - if: matrix.suite == 'shopify'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: anthropics/commerce-agents
+          ref: fd4d59224ab96b43c6dc6888207c67b3bd5a24cf
+          path: blueprint
+          persist-credentials: false
+      - name: Exercise the upstream fixture and CartParity controls
+        working-directory: fixture
+        env:
+          SUITE: ${{ matrix.suite }}
+        run: |
+          set -euo pipefail
+          python -m venv "$RUNNER_TEMP/fixture-env"
+          source "$RUNNER_TEMP/fixture-env/bin/activate"
+          if [[ "$SUITE" == tau ]]; then
+            python - <<'PY'
+          import tomllib
+          from collections import Counter
+          from pathlib import Path
+          load = lambda f: tomllib.loads(Path(f).read_text())
+          packages = load("uv.lock")["package"]
+          counts = Counter(p["name"] for p in packages)
+          pins = [p["name"] + "==" + p["version"] for p in packages
+                  if counts[p["name"]] == 1 and "registry" in p["source"]]
+          Path("pins.txt").write_text("\n".join(pins))
+          Path("core.txt").write_text("\n".join(load("pyproject.toml")["project"]["dependencies"]))
+          PY
+            python -m pip install --only-binary=:all: -c pins.txt -r core.txt pytest
+            export PYTHONPATH="$PWD/src:$PWD"
+            export TAU2_DATA_DIR="$PWD/data"
+          else
+            grep -E '^[a-z0-9-]+==' requirements.txt | grep -v '^claude-agent-sdk==' > fixtures.txt
+            python -m pip install --only-binary=:all: -r fixtures.txt pytest==9.1.1 pytest-asyncio==1.4.0
+            base="$PWD"
+            if [[ "$SUITE" == shopify ]]; then base="$GITHUB_WORKSPACE/blueprint"; fi
+            export PYTHONPATH="$PWD:$PWD/vendor:$PWD/examples:$base/commerce-common"
+            for role in shopping-agent merchant-agent; do
+              export PYTHONPATH="$PYTHONPATH:$base/$role/core:$base/$role/runtime-messages-api:$base/$role/runtime-agent-sdk"
+            done
+          fi
+          export LITELLM_LOCAL_MODEL_COST_MAP=True PYTEST_DISABLE_PLUGIN_AUTOLOAD=1
+          python "$GITHUB_WORKSPACE/examples/recovery-stores.py" "$SUITE"
   saved-quote:
     runs-on: ubuntu-24.04
     timeout-minutes: 8
