@@ -1,0 +1,19 @@
+.inputs,.cards,.scores{display:grid;gap:16px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.inputs{grid-template-columns:1fr 1fr;margin-bottom:20px}
+.inputs>div{min-width:0}
+.board{padding:24px 3%;background:#e9e6fa;border-radius:20px}
+.board .eyebrow{margin:0}
+#claim{margin:10px 0 24px}
+.cards section,.scores section{display:flex;flex-direction:column;align-items:flex-start;background:white;padding:22px;border-radius:12px}
+.cards section:last-child{background:#173c39;color:#f4fffa}
+.cards h3{font-size:20px;margin:0}
+.cards strong{margin-top:auto;letter-spacing:.04em}
+.cards p{margin:12px 0 20px;font-size:16px}
+#shift{font-weight:700;margin:20px 0 0}
+.scores section{gap:6px;border-top:4px solid #5b48b7}
+.scores strong{font-size:21px;letter-spacing:-.04em}
+.scores span,.scores b{font-size:15px;color:#5a546d}
+.actions{justify-content:flex-start;margin:18px 0}
+button:disabled{opacity:.6;cursor:default}
+main>section+section:not(.board){margin-top:36px}
+@media(max-width:780px){.cards,.scores,.inputs{grid-template-columns:1fr;gap:12px}.cards section,.scores section{padding:16px}.cards p{margin:8px 0}.board{padding:20px 4%}}
